@@ -17,7 +17,8 @@
   try {
     let h = await (await fetch(SRC + "?v=" + Date.now(), {cache: "no-store"})).text();
     h = h.replace(/(src|href)="((?:incubata-[^"]+)|favicon\.ico|apple-touch-icon\.png|icon-192\.png|manifest\.webmanifest)"/g, (m, a, u) => `${a}="${SRC}${u}"`)
-         .split('fetch("grow.json?v="').join('fetch("' + SRC + 'grow.json?v="');
+         .split('fetch("grow.json?v="').join('fetch("' + SRC + 'grow.json?v="')
+         .split("'farewell.html").join("'" + SRC + "farewell.html").split('"farewell.html').join('"' + SRC + 'farewell.html');
     const tail = `<link rel="stylesheet" href="${here}glass.css?v=${Date.now()}"><script src="${here}glass.js?v=${Date.now()}"><\/script>`;
     const i = h.lastIndexOf("</body>");
     h = i < 0 ? h + tail : h.slice(0, i) + tail + h.slice(i);
