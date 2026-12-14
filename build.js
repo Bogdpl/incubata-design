@@ -29,10 +29,12 @@ function glBuild(h, P) {
   h = h.replace(' placeholder="FP-1856 или вставьте список"', '');
   h = h.replace('<span class="n">#</span><span>Проба</span>', '<span class="n" aria-hidden="true"></span><span>Наименование</span>');
   h = h.replace('placeholder="Код пробы" aria-label="Код пробы ', 'placeholder="Наименование" aria-label="Наименование пробы ');
+  // Снег перемещается с помощью CSS. Сохраняем сезонный выключатель.
+  h = h.replace('function nySnowGo(){!NYS.raf&&NYS.on&&!document.hidden&&(NYS.t=0,NYS.raf=requestAnimationFrame(nySnowFrame))}', 'function nySnowGo(){/* CSS snow */}');
   const b = h.lastIndexOf("</body>");
   must(b > 0, "</body>");
   must(!P.js.includes("</script") && !P.css.includes("</style"), "чистый код дизайна");
-  h = h.slice(0, b) + '<style id="gl-design">' + P.css + '</style>\n<script src="./liquid-glass.js?v=1"></script>\n<script type="module">' + P.js + "</script>\n" + h.slice(b);
+  h = h.slice(0, b) + '<style id="gl-design">' + P.css + '</style><link rel="stylesheet" href="./controls.css?v=1">\n<script src="./liquid-glass.js?v=1"></script>\n<script type="module">' + P.js + "</script>\n" + h.slice(b);
   return {html: h, reduced: n};
 }
 if (typeof module !== "undefined") module.exports = glBuild;

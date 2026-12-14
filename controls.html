@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incubata · Поля и выбор</title>
+<link rel="stylesheet" href="./controls.css?v=1">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#212033;background:#f2f2f8;font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1060px,93%);margin:0 auto;padding:32px 0 42px}
+header,nav,.sample,.marks,.tick,.go{display:flex;align-items:center}
+nav{justify-content:space-between;margin-bottom:26px}a{color:#5943bc;text-decoration:none}
+nav a:hover,.go:hover{text-decoration:underline}
+.brand{font-size:22px;letter-spacing:-.7px;font-weight:700;display:flex;align-items:center;gap:10px}
+.brand svg{height:36px;width:36px;border-radius:11px;box-shadow:0 3px 8px #49368d23}
+header{justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:19px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.04;letter-spacing:-.047em;margin:0 0 10px}
+p{margin:0;color:#625f78;font-size:14px}
+button,input,select{font:inherit}button,.tick{cursor:pointer}
+button{color:#504a69;background:#fff;border:1px solid #dcd9eb;border-radius:99px;padding:8px 15px}
+.sample{display:grid;grid-template-columns:145px 1.15fr 1fr 1fr 134px 110px;gap:19px;background:white;border-radius:22px;padding:20px;margin-top:12px;box-shadow:0 3px 11px #39356308}
+h2{display:grid;gap:4px;font-size:16px;font-weight:600;letter-spacing:-.025em;margin:0}
+small,.field,.legend{font-size:12px;color:#68667c;font-weight:500;letter-spacing:0}
+small{font-variant-numeric:tabular-nums;color:#7555d6}
+.field,.legend{min-width:0;display:grid;gap:7px}
+.f{min-width:0;width:100%;height:40px;padding:0 11px;font-size:14px}
+.marks{height:40px;justify-content:space-between;gap:2px}
+.tick{position:relative;justify-content:center;min-height:40px;flex:1}
+.tick input{position:absolute;width:1px;height:1px;opacity:0}
+.tick svg{opacity:0;scale:.4;transition:opacity .15s,scale .25s cubic-bezier(.2,1.5,.4,1)}
+.tick input:checked+.box svg{opacity:1;scale:1}
+.go{font-weight:550;justify-content:flex-end;gap:6px;font-size:14px;padding-block:10px}
+.go svg{width:15px}
+footer{padding:20px 4px;color:#68667c;font-size:13px}
+@supports(appearance:base-select){
+ html body #playground #samples .sample select.f,select.f::picker(select){appearance:base-select}
+ select.f::picker-icon{display:none}
+ select.f{align-items:center}
+ select.f::picker(select){border:1px solid #dedbe9;background:#fffffffa;padding:5px;border-radius:16px;box-shadow:0 8px 26px -5px #29254938;margin-block:5px}
+ option{border-radius:11px;padding:9px;color:#29283e}
+ option:checked{background:#f4f1ff;color:#5033bb}
+ option:hover,option:focus-visible{background:#e8e1ff;color:#412793}
+}
+@media(max-width:940px){.sample{grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}h2{grid-column:1/4;display:flex;align-items:center;gap:10px}.go{grid-column:4;grid-row:1}}
+@media(max-width:640px){main{width:92%;padding-top:18px}nav{margin-bottom:20px}header{margin-bottom:14px}.sample{padding:15px;grid-template-columns:1fr 1fr;gap:11px 15px}h2{grid-column:1/2;font-size:15px}.go{grid-column:2;padding:4px 0}.f{font-size:16px}.marks{justify-content:start}.tick{max-width:48px}}
+@media(max-width:360px){.sample{gap:10px;padding:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.brand{font-size:18px;gap:6px}nav a{font-size:13px}.go{font-size:13px}h2{font-size:14px;gap:4px}}
+</style></head>
+<body><main id="playground">
+<nav><span class="brand"><svg class="brand-mark" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="brA" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#E3CCFF"/><stop offset=".55" stop-color="#C39BF6"/><stop offset="1" stop-color="#A276EA"/></radialGradient><radialGradient id="brC" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5A5468"/><stop offset=".65" stop-color="#1F1B29"/><stop offset="1" stop-color="#0E0C14"/></radialGradient><linearGradient id="brT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3F0FA"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#brT)"/><rect x=".75" y=".75" width="118.5" height="118.5" rx="27.3" fill="none" stroke="#E6E0F2" stroke-width="1.5"/><circle cx="60" cy="61.5" r="41" fill="#3A2A60" opacity=".07"/><circle cx="60" cy="59" r="41" fill="#FFFFFF" stroke="#CBC4DA" stroke-width="2"/><circle cx="60" cy="59" r="35" fill="url(#brA)"/><circle cx="47" cy="51" r="6.2" fill="url(#brC)"/><ellipse cx="44.8" cy="48.5" rx="2.0" ry="1.2" fill="#fff" opacity=".65"/><circle cx="71" cy="45" r="4" fill="url(#brC)"/><ellipse cx="69.6" cy="43.4" rx="1.3" ry="0.8" fill="#fff" opacity=".65"/><circle cx="74" cy="70" r="7.2" fill="url(#brC)"/><ellipse cx="71.5" cy="67.1" rx="2.3" ry="1.4" fill="#fff" opacity=".65"/><circle cx="52" cy="75" r="4.2" fill="url(#brC)"/><ellipse cx="50.5" cy="73.3" rx="1.3" ry="0.8" fill="#fff" opacity=".65"/><circle cx="62" cy="59" r="2.2" fill="url(#brC)"/><path d="M28.5 44a36 36 0 0 1 21.5-20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>incubata</span><a href="./">К калькулятору ↗</a></nav>
+<header><div><h1>Поля и выбор</h1><p>Попробуйте поставить галочки, изменить текст и открыть списки.</p></div><button id="reset" type="button">Сбросить</button></header>
+<form id="samples" autocomplete="off"></form>
+<footer>«Примерить» откроет тестовую Incubata с выбранным оформлением. Изменения в примерах не сохраняются.</footer>
+</main>
+<script>
+const form=document.querySelector('#samples');
+const choices=['Мягкий край','Круг','Стекло','Графит','Тумблер'];
+const marks=[0,1,2].map((n)=>'<label class="tick"><input type="checkbox" aria-label="Вариант '+(n+1)+'" '+(n===1?'checked':'')+'><span class="box"><svg aria-hidden="true" class="chk" viewBox="0 0 24 24"><path d="M5 12.5l4.3 4.3L19 7"/></svg></span></label>').join('');
+choices.forEach((name,index)=>{
+ const n=index+1;
+ form.insertAdjacentHTML('beforeend',`<section class="sample" data-look="${n}" aria-labelledby="sample${n}">
+ <h2 id="sample${n}"><small>0${n}</small>${name}</h2>
+ <label class="field">Наименование<input class="f" value="Пример"></label>
+ <label class="field">Формат<select class="f"><option>Стандарт</option><option>Краткий</option><option>Полный</option></select></label>
+ <label class="field">Категория<select class="f"><option>Группа A</option><option>Группа B</option><option>Группа C</option></select></label>
+ <div class="legend">Выбрано 1 из 3<div class="marks" role="group" aria-label="Несколько вариантов">${marks}</div></div>
+ <a href="./?look=${n}" class="go" aria-label="Примерить оформление ${name}">Примерить <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
+ </section>`);
+});
+function refresh(){for(const item of form.children)item.querySelector('.legend').firstChild.nodeValue='Выбрано '+item.querySelectorAll('input:checked').length+' из 3'}
+form.addEventListener('change',refresh);
+form.addEventListener('submit',e=>e.preventDefault());
+document.querySelector('#reset').onclick=()=>{form.reset();refresh()};
+</script></body></html>

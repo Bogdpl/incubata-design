@@ -92,8 +92,8 @@ html .counter .trash:hover:not(:disabled){color:var(--red)}
 html body{background:#f1f1f7}
 html .intro{background:#f1f1f7}
 html.ny .app>header.top,html .app>header.top{margin-top:0;padding:28px 0 8px;align-items:center}
-html.ny .ny-garland{display:none}
-html.ny .ny-snow{opacity:.33}
+
+
 html .top .brand{gap:10px}
 html .top .brand-wm{height:21px}
 html .top .brand-desc{letter-spacing:.065em;font-size:9px}
@@ -317,3 +317,74 @@ html #panel-mbch .totals,html #panel-mbch #totBody{gap:14px}
  html #panel-mbch .totals>.t-head{margin:0 -18px;padding:18px 18px 4px}
 }
 @media(max-width:360px){html #panel-mbch .entry .chips{margin-inline:-4px}}
+
+/* Линза движется за счёт transform. Неподвижные градиенты внутри обрезаются по капсуле. */
+html .ig-rail>.ig-lens{overflow:hidden;pointer-events:none}
+html .ig-rail>.ig-lens:before,html .ig-rail>.ig-lens:after{content:none}
+.ig-beam,.ig-halo,.ig-edge{display:block;position:absolute;inset:0;pointer-events:none}
+.ig-beam{background:linear-gradient(90deg,transparent 13%,#9ddbff44 30%,#fffc 44%,#fff8 52%,#ffaadb39 63%,transparent 84%)}
+.ig-edge{border-radius:inherit;padding:.75px;mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);mask-composite:exclude}
+.ig-halo{inset:-70%;background:conic-gradient(white,#98e9fa,#c3a9ff,#ffd6ec,white,#fff8,white,#ac99ee,#c3efff,white);opacity:.86}
+html .app .top .ig-pair{display:flex;align-items:center;height:44px;padding:3px;gap:0}
+html .app .top .ig-pair>.icon-btn{width:39px;height:38px;min-width:0;min-height:0;padding:0}
+html .app .top .ig-pair #catBtn svg{width:27px;height:27px}
+html .app .top .ig-pair #helpBtn .ico,html .app .top .ig-pair #soundToggle svg{width:18px;height:18px}
+html #panel-mbch .th{margin:8px 0 16px;min-height:clamp(115px,11vw,156px)}
+html #panel-mbch .th .title{margin:0;font-size:clamp(42px,4.7vw,65px);line-height:1.04}
+html #panel-mbch .th-art{height:112%;max-width:38%;right:2%;width:auto;filter:drop-shadow(0 3px 4px #5e619413)}
+html .app .top .ig-pair>.icon-btn[aria-pressed=true]:not(:hover){color:#514771}
+html #panel-mbch #totals .t-head .btn.t-sheet{
+ color:#5235b6;background:linear-gradient(145deg,#fff,#eee9ff 60%,#e0d9fc);
+ box-shadow:inset 0 0 0 .75px #cfc5ef,inset 0 1px 2px #fff,0 2px 6px #58419018;
+ border-radius:24px;padding-inline:14px;min-height:36px;font-weight:560
+}
+html #panel-mbch #totals .t-head .btn.t-sheet:is(:hover,:focus-visible){background:linear-gradient(145deg,#f9f7ff,#e1d9ff);color:#4725ae;box-shadow:inset 0 0 0 1px #b8a7f4,0 3px 7px #6349ab22}
+html #panel-mbch #totals .sup{padding:0;background:none;box-shadow:none}
+html #panel-mbch #totals .sup h3{color:#45405e;font-size:14px;font-weight:570;margin:0 0 10px}
+html #panel-mbch #totals .sup-chips{gap:6px;display:flex;flex-wrap:wrap}
+html #panel-mbch #totals .sup-chips li{color:#3f395b;background:linear-gradient(156deg,#fff,#f1effe);box-shadow:inset 0 0 0 1px #d7d4eb;border-radius:11px;padding:8px 10px;font-size:13px;font-weight:500;max-width:100%}
+html #panel-mbch #totals .sup-chips .ico,html #panel-mbch #totals .sup h3 svg{color:#6951ba}
+html #panel-mbch #totals #tCmt{background:linear-gradient(143deg,#fdfcff,#f4f2ff);box-shadow:inset 0 0 0 1px #d8d5ea;border-radius:17px}
+html #panel-mbch #totals #tCmt summary{color:#40365d;min-height:42px}
+html #panel-mbch #totals #tCmt .t-cmt-times{gap:7px;padding:2px 9px 8px}
+html #panel-mbch #totals #tCmt .t-time{background:transparent;padding:0 1px;box-shadow:none;gap:6px;color:#40365d;font-size:13px}
+html #panel-mbch #totals #tCmt .t-time .f{font-size:13px;text-align:center;padding:0 6px;min-height:36px}
+html #panel-mbch #totals #tCmt textarea{padding:10px 12px;width:calc(100% - 20px);margin:0 10px 10px}
+html #panel-mbch #totals #tCmt .f::placeholder{color:#75728a}
+html #panel-mbch .wseg.ig-rail{padding:3px;background:#f3f1fc;box-shadow:inset 0 0 0 1px #d6d3e8}
+html #panel-mbch .wseg.ig-rail input:focus-visible+label{outline:2px solid #8166e9;border-radius:99px}
+html #panel-mbch .wseg.ig-rail input:checked+label{color:#5432bd}
+/* Тонкая нить со стеклянными бусинами. */
+html.ny #nyGarland{display:block;height:18px;pointer-events:none;background:radial-gradient(ellipse 52% 11px at 50% 0,transparent 90%,#b4aed59c 95%,transparent 100%) center top/176px 12px repeat-x}
+html.ny #nyGarland svg{display:none}
+html.ny #nyGarland:before,html.ny #nyGarland:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 11px,#fff 1px,#c3b4fa 3px,#ede6ff 4px,transparent 5px) center top/176px 16px repeat-x}
+html.ny #nyGarland:after{background:radial-gradient(circle at 50% 9px,white .5px,#aebde4 2px,transparent 3px) center top/88px 15px repeat-x}
+html.ny .ny-gifts{width:min(230px,65vw);filter:drop-shadow(0 4px 5px #55458c1f)}
+html.ny #nySnow{display:none}
+.ig-flakes{pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:2}
+.ig-drop{position:absolute;top:-9px;width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#c8c0f980 55%,#a7cbe999);opacity:.58;animation:igFall 16s linear infinite}
+@keyframes igFall{0%{transform:translate(0,0)}50%{transform:translate(12px,52vh)}100%{transform:translate(-8px,104vh)}}
+.ig-drop{animation-play-state:running}body:has(.ig-rail:hover,.ig-held) .ig-drop{animation-play-state:paused}
+.ny-nosnow .ig-flakes,.gv-lock .ig-flakes,body:has(dialog[open]) .ig-flakes{display:none}
+@media(min-width:701px) and (max-width:1010px){
+ html .app .top{grid-template-columns:1fr auto}
+ html .top>.seg[role=tablist]{grid-area:2/1/3/2}
+ html .top>#tab-stamp{grid-area:2/2}
+}
+@media(max-width:700px){
+ html.ny .app>header.top{padding-top:max(24px,env(safe-area-inset-top))}
+ html .app .top .ig-pair{height:41px;padding:2px}
+ html .app .top .ig-pair>.icon-btn{width:37px;height:37px}
+ html #panel-mbch .th{margin:7px 0 13px;min-height:clamp(82px,21vw,136px)}
+ html #panel-mbch .th .title{font-size:clamp(26px,8.35vw,52px);line-height:1.08}
+ html #panel-mbch .th-art{right:0;max-width:36%;height:100%}
+ html #panel-mbch #totals #tCmt .t-time .f{font-size:16px}
+}
+@media(max-width:360px){html .app .top .ig-pair>.icon-btn{width:34px}}
+@media(prefers-reduced-motion:reduce),print{.ig-flakes{display:none!important}}
+
+html .ig-rail>.ig-lens[data-lite]{overflow:visible;background:linear-gradient(124deg,#fff 3%,#eeecff 33%,#fcfbff 44%,#e0dbfc 68%,#f2edff);box-shadow:0 3px 9px -2px #4e398c42,inset 0 0 0 1px #fffd,inset 0 -2px 3px #ab93f74d}
+.ig-lens[data-lite] .ig-beam,.ig-lens[data-lite] .ig-edge{display:none}
+html .app .top .ig-pair>#soundToggle{width:39px;height:38px;min-width:0;min-height:0;margin:0}
+@media(max-width:700px){html .app .top .ig-pair>#soundToggle{width:37px;height:37px}}
+@media(max-width:360px){html .app .top .ig-pair>#soundToggle{width:34px}}

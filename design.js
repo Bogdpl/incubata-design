@@ -3,6 +3,8 @@
 (() => {
   const $ = (s, p = document) => p.querySelector(s);
   const $$ = (s, p = document) => [...p.querySelectorAll(s)];
+  const look = new URLSearchParams(location.search).get('look');
+  if (/^[1-5]$/.test(look)) document.documentElement.dataset.look = look;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const engine = window.LiquidGlass;
@@ -32,9 +34,11 @@
     help = $('#helpBtn');
   if (cat && help) {
     helpers.setAttribute('role', 'group');
-    helpers.setAttribute('aria-label', 'Борис и справка');
+    helpers.setAttribute('aria-label', 'Борис, справка и звук');
     cat.before(helpers);
     helpers.append(cat, help);
+    const soundButton = $('#soundToggle');
+    if (soundButton) helpers.append(soundButton);
   }
   // Исходные контуры фирменной чашки остаются и на заставке, и в шапке.
   const mark = $('#brand .brand-mark');
@@ -86,9 +90,18 @@
       waiting = 0,
       oldWidth = 0,
       preview = null;
-    const filters = new Map();
+    const warped = new Set();
+    const beam = make('ig-beam'),
+      edge = make('ig-edge'),
+      halo = make('ig-halo');
+    edge.append(halo);
+    lens.append(beam, edge);
+    let span = 0,
+      slowFrames = 0,
+      lean = false;
     function rest() {
-      filters.forEach((f) => f.update({ hidden: true }));
+      for (const b of warped) b.style.removeProperty('transform');
+      warped.clear();
     }
     const selected = () =>
       list.find((b) => b.matches('.on,[aria-pressed=true],[aria-selected=true]') || b.control?.checked);
@@ -99,13 +112,29 @@
       const { y, w, h } = frame;
       const time = performance.now();
       if (drag && lastTime && time > lastTime) v = ((x - prevX) * 1000) / Math.max(9, time - lastTime);
+      // На медленных устройствах приоритет у движения, затем у вторичных бликов.
+      if (!lean && !motion.matches && Math.abs(v) > 4 && lastTime) {
+        const dt = time - lastTime;
+        if (dt > 90) slowFrames = 0;
+        else if (dt > 21) slowFrames++;
+        else if (dt > 4) slowFrames = Math.max(0, slowFrames - 1);
+        if (slowFrames >= 5) {
+          lean = true;
+          lens.dataset.lite = 'true';
+          rest();
+        }
+      }
       prevX = x;
       lastTime = time;
       const dir = motion.matches ? 0 : clamp(v / 850, -1, 1);
       const speed = Math.abs(dir);
-      const t = clamp((x + w / 2) / Math.max(1, box.clientWidth));
+      const t = clamp((x + w / 2) / Math.max(1, span));
       const fx = !motion.matches && (drag || Math.abs(v) > 4);
       const stretch = 1 + speed * 0.09 + (drag ? 0.047 : 0);
+      if (lean) {
+        lens.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+        return;
+      }
       lens.style.transform =
         'translate3d(' +
         x +
@@ -116,42 +145,25 @@
         ',' +
         (1 - speed * 0.038 + (drag ? 0.1 : 0)) +
         ')';
-      light(lens, 0.06 + 0.88 * t, 0.35 + 0.27 * t, fx ? 0.68 + 0.32 * speed : 0.1, dir);
-      // Не фильтруем неподвижные надписи. В движении карта искажает
-      // только пиксели под линзой, со смещением в сторону её движения.
-      // Фильтруем только подписи, под которыми проходит край.
-      // Тени и масштаб линзы не меняют систему координат фильтра.
-      if (fx && engine) {
-        const amp = Math.min(11, Math.min(w, h) * 0.21);
+      // Два слоя движутся вместе с линзой. Их градиенты отрисовываются один раз.
+      const level = fx ? 0.45 + 0.5 * speed : 0.1;
+      beam.style.transform =
+        'translate3d(' + ((t - 0.5) * 68 + dir * 11) + '%,0,0) skewX(' + (-25 + dir * 18) + 'deg)';
+      beam.style.opacity = level;
+      halo.style.transform = 'translate3d(' + ((t - 0.5) * 43 + dir * 6) + '%,0,0)';
+      // Лёгкое смещение подписей при прохождении кромки, без SVG-фильтра на каждом кадре.
+      if (fx && !pair) {
         list.forEach((b, i) => {
           const g = geom[i];
-          const coverage = clamp((Math.min(g.x + g.w, x + w) - Math.max(g.x, x)) / g.w);
-          if (coverage < 0.08) {
-            filters.get(b)?.update({ hidden: true });
-            return;
+          const d = (x + w * 0.5 - g.x - g.w * 0.5) / g.w;
+          const amount = Math.max(0, 1 - Math.abs(d)) * speed;
+          if (amount < 0.01) {
+            if (warped.delete(b)) b.style.removeProperty('transform');
+          } else {
+            warped.add(b);
+            b.style.transform =
+              'translate3d(' + d * amount * 5 + 'px,0,0) scale(' + (1 + 0.048 * amount) + ')';
           }
-          if (!filters.has(b))
-            filters.set(
-              b,
-              engine.createGlass(b, {
-                chroma: 0,
-                specular: 0,
-                bezel: 0.82,
-                curvature: 2.35,
-                mapScale: 1.35,
-                sync: true,
-                hidden: true,
-              }),
-            );
-          filters.get(b).update({
-            hidden: false,
-            x: clamp(x - g.x, -g.w * 0.32, g.w * 0.32) + dir * 1.8,
-            y: 0,
-            width: g.w,
-            height: g.h,
-            radius: g.h / 2,
-            refraction: amp * (0.48 + speed * 0.54) * Math.sqrt(coverage),
-          });
         });
       } else rest();
     }
@@ -176,8 +188,9 @@
       position.set(f.x, { immediate });
     }
     // Координаты курсора живут отдельно от выбранного приложением значения.
-    const follow = menus || prefix;
-    let pointerX = null;
+    const follow = menus || prefix || pair || box.matches('.wseg,.t-repeats');
+    let pointerX = null,
+      originX = 0;
     const lensTarget = () => {
       if (pair) return hover || box.querySelector('button:focus-visible');
       if (follow && hover) return hover;
@@ -194,6 +207,7 @@
       show(item, jump);
     }
     function measure() {
+      span = box.clientWidth;
       list = labels();
       geom = list.map(rectOf);
       if (!list.includes(hover)) {
@@ -220,7 +234,8 @@
     };
     function followAt(clientX, jump = false) {
       if (!list.length) return;
-      const x = clientX - box.getBoundingClientRect().left;
+      if (jump) originX = box.getBoundingClientRect().left;
+      const x = clientX - originX;
       const item = nearest(x);
       hover = item;
       if (motion.matches) {
@@ -261,6 +276,7 @@
     if (follow) {
       box.addEventListener('pointerenter', (e) => {
         if (e.pointerType === 'touch' || drag) return;
+        originX = box.getBoundingClientRect().left;
         pointerX = e.clientX;
         followAt(pointerX);
       });
@@ -275,7 +291,7 @@
       skip = false;
       pointerX = null;
       hover = item;
-      if (!shown || pair) show(item);
+      if (!shown) show(item);
       if (e.pointerType === 'mouse') item.setPointerCapture(e.pointerId);
       lastTime = 0;
       drag = {
@@ -286,13 +302,14 @@
         moved: false,
       };
       box.classList.add('ig-held');
-      light(lens, 0.5, 0.5, 0.91);
+      beam.style.opacity = '.9';
     });
     box.addEventListener('pointermove', (e) => {
       if (!list.length) return;
       if (!drag) {
         if (e.pointerType === 'touch') return;
         if (follow) {
+          if (pointerX === null) originX = box.getBoundingClientRect().left;
           pointerX = e.clientX;
           followAt(pointerX);
           return;
@@ -365,7 +382,6 @@
     box.addEventListener('pointerleave', () => {
       if (drag) return;
       returnLens();
-      if (chosen) light(lens, 0.3, 0.2, 0.08);
     });
     box.addEventListener(
       'click',
@@ -395,7 +411,7 @@
       watch.disconnect();
       mutations.disconnect();
       position.stop();
-      filters.forEach((f) => f.destroy());
+      rest();
       clearTimeout(waiting);
     });
     measure();
@@ -497,7 +513,7 @@
     letters.addEventListener('pointercancel', reset);
   }
 
-  // Три исходные чашки. Один полупрозрачный бортик и сатиновая цветная плоскость.
+  // У прозрачного стекла самые тёмные участки находятся вдоль кромки.
   const art = $('#panel-mbch .th-art');
   if (art) {
     const defs = $('defs', art);
@@ -510,13 +526,19 @@
       defs.append(gradient);
       return 'url(#' + id + ')';
     }
-    const edge = tone('ig-side', ['#c2c3dc', '#f3f4fd', '#d5d7ed', '#cccee6', '#eeeef8', '#b9bdd9']);
-    const rim = tone('ig-rim', ['#fdfdff', '#eceefb'], true);
-    const colors = [
-      ['#e3effd', '#c2daf9', '#aac9ee', '#779ace'],
-      ['#ede7ff', '#d6c9fb', '#bdabef', '#8970d1'],
-      ['#fbeaf3', '#f5d6e5', '#e9bed9', '#ca89b0'],
-    ];
+    const edge = tone('ig-side', [
+      '#8c93ae',
+      '#faffff',
+      '#c6cbde',
+      '#aeb6d1',
+      '#f7faff',
+      '#dddfee',
+      '#bcc1dc',
+      '#fafaff',
+      '#9ca3be',
+    ]);
+    const rim = tone('ig-rim', ['#fdfdff', '#e1e4f2', '#fff', '#c8cee3', '#e5e9f4', '#fff'], true);
+    const colors = ['#f8faff', '#e9eaf6', '#d7dbec', '#8c8baa'];
     // Небольшие плоские пятна разных размеров напоминают точки на логотипе.
     const dots = [
       [
@@ -551,11 +573,13 @@
       bottom.setAttribute('fill', edge);
       wall.setAttribute('fill', edge);
       top.setAttribute('fill', rim);
-      top.setAttribute('stroke', '#c6c8e1');
+      top.setAttribute('stroke', '#acb3cf');
+      bottom.setAttribute('stroke', '#aeb4ca');
+      bottom.setAttribute('stroke-width', '.9');
       top.setAttribute('stroke-width', '1.1');
-      inside.setAttribute('fill', tone('ig-fill-' + i, colors[i].slice(0, 3), true));
-      inside.setAttribute('stroke', '#fff');
-      inside.setAttribute('stroke-width', '1.3');
+      inside.setAttribute('fill', tone('ig-fill-' + i, colors.slice(0, 3), true));
+      inside.setAttribute('stroke', edge);
+      inside.setAttribute('stroke-width', '1.65');
       while (inside.nextSibling) inside.nextSibling.remove();
       for (const [u, v, r] of dots[i]) {
         dish.append(
@@ -564,16 +588,23 @@
             cy: y + v * h,
             rx: r,
             ry: r * 0.57,
-            fill: colors[i][3],
-            opacity: r > 4 ? 0.86 : 0.68,
+            fill: colors[3],
+            opacity: r > 4 ? 0.66 : 0.49,
           }),
         );
       }
+      const glint = inside.cloneNode(false);
+      glint.setAttribute('fill', 'none');
+      glint.setAttribute('stroke', '#fff');
+      glint.setAttribute('rx', w + 3);
+      glint.setAttribute('ry', h + 2);
+      glint.setAttribute('stroke-width', '2.1');
+      dish.append(glint);
       const ray = svgEl('linearGradient', { id: 'ig-reflection-' + i, x1: 0, y1: 0, x2: 1, y2: 0.32 });
       for (const [offset, alpha] of [
         [0, 0],
         [0.23, 0],
-        [0.45, 0.24],
+        [0.45, 0.68],
         [0.63, 0],
         [1, 0],
       ])
@@ -595,6 +626,54 @@
     });
   }
 
+  // Сезонная графика следует штатному выключателю и режиму уменьшенного движения.
+  if (document.documentElement.classList.contains('ny')) {
+    const canvas = $('#nySnow');
+    if (canvas) {
+      const snow = make('ig-flakes');
+      snow.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 15; i++) {
+        const point = make('ig-drop');
+        point.style.cssText =
+          'left:' +
+          ((i * 37.31) % 100) +
+          '%;--size:' +
+          (3 + (i % 4)) +
+          'px;animation-duration:' +
+          (13 + (i % 8)) +
+          's;animation-delay:-' +
+          ((i * 6.831) % 19) +
+          's';
+        snow.append(point);
+      }
+      canvas.after(snow);
+    }
+    const gifts = $('.ny-gifts svg');
+    if (gifts) {
+      const palette = ['#d7cffa', '#dce9fd', '#ece7fc'];
+      const bands = ['#9279e1', '#859dd7', '#ab99e7'];
+      gifts.innerHTML =
+        '<defs><linearGradient id="ig-wrap" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity=".2"/><stop offset=".8" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".74"/></linearGradient></defs>';
+      [
+        [59, 29, 53],
+        [178, 23, 56],
+        [115, 34, 58],
+      ].forEach(([x, y, w], i) => {
+        const h = 67 - y,
+          c = w / 2;
+        gifts.insertAdjacentHTML(
+          'beforeend',
+          `<g transform="translate(${x} ${y})">
+          <rect x="2" width="${w - 4}" height="${h}" rx="7" fill="${palette[i]}"/>
+          <rect x="2" width="${w - 4}" height="${h}" rx="7" fill="url(#ig-wrap)" stroke="white"/>
+          <rect width="${w}" height="10" rx="4" fill="${palette[i]}" stroke="#fff"/>
+          <path d="M${c} 0v${h}" stroke="${bands[i]}" stroke-width="5"/>
+          <path d="M${c} 0c-22-1-11-18 0 0 22-1 11-18 0 0" fill="none" stroke="${bands[i]}" stroke-width="2.5" stroke-linecap="round"/>
+        </g>`,
+        );
+      });
+    }
+  }
   // Отдельный символ вкладки позволяет использовать в сводке пиктограмму пробирки.
   const tabTube = $('.top .seg use[href="#i-tube"]');
   if (tabTube) {
