@@ -46,12 +46,10 @@
 
   /* 2. настоящее стекло (glisse): преломление и радужный край, как у призмы */
   const RIM = "inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 2px 1px -.5px #fff,inset 0 0 0 5px rgba(255,255,255,.12),inset 0 0 0 6px rgba(255,255,255,.3)";
-  const THICK = {"--lg-blur": "0.5px", "--lg-glass": "rgb(96 86 128 / .04)", "--lg-glass-dispersion": 3, "--lg-rim-shine": 0.7, "--lg-glass-bend": 1.8,
+  const THICK = {"--lg-blur": "0.5px", "--lg-glass": "rgb(96 86 128 / .04)", "--lg-glass-dispersion": 1.2, "--lg-rim-shine": 0.7, "--lg-glass-bend": 1.8,
     boxShadow: RIM + ",inset 0 -2.5px 0 -.5px rgba(178,158,255,.75),inset 0 -12px 18px -12px rgba(170,145,255,.45),0 14px 22px -16px rgba(30,15,80,.4)"};
   /* линза-купол, как у переключателя «Посев»: прозрачная, края сильно преломляют, радужная кайма */
-  const DOME = {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 2.4}};
-  /* для подписей в меню изгиб мягче: края преломляют с радугой, а текст под линзой не двоится */
-  const DOME_TXT = {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 1.05, "--lg-glass-dispersion": 2.2}};
+  const DOME = {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 1.2}};
   let mountGlass = null;
   const pending = [];
   const R = "https://cdn.jsdelivr.net/npm/";
@@ -84,13 +82,15 @@
     out.push({x: tx, w: tw, vx: 0, vw: 0});
     return out;
   }
-  function lens(box, pick, pad = 3) {
+  /* линза выше полоски и выступает за неё (как круглая линза у «Посев»): сильный изгиб края приходится
+     на край полоски, а подпись в центре только чуть увеличивается и не двоится */
+  function lens(box, pick, [px, py] = [4, 8]) {
     if (box.querySelector(":scope>.lg-lens")) return;
     box.classList.add("lg-host");
     const L = document.createElement("div");
     L.className = "lg-lens";
     box.appendChild(L);
-    glass(L, DOME_TXT);
+    glass(L, DOME);
     const s = {x: 0, y: 0, w: 0, base: 0, tx: null, tw: 0, anim: null, path: null, shown: false};
     const tf = p => {
       const str = Math.min(.07, Math.abs(p.vx) / 5000);   // лёгкое растяжение в движении, концы почти не сплющиваются
@@ -111,7 +111,7 @@
     };
     const go = (a, jump) => {
       if (!a || !a.offsetWidth) { L.style.opacity = "0"; s.shown = false; return; }
-      const tx = a.offsetLeft - pad, tw = a.offsetWidth + pad * 2, y = a.offsetTop - pad, h = a.offsetHeight + pad * 2;
+      const tx = a.offsetLeft - px, tw = a.offsetWidth + px * 2, y = a.offsetTop - py, h = a.offsetHeight + py * 2;
       L.style.height = h + "px"; L.style.opacity = "1";
       if (!jump && s.shown && Math.abs(tx - s.tx) < .5 && Math.abs(tw - s.tw) < .5 && y === s.y) return;
       s.y = y;
@@ -147,9 +147,10 @@
     place(true);
   }
   const HOSTS = [
-    [".top .seg[role=tablist]", b => b.querySelector("button[aria-selected=true]"), 3],
-    [".t-repeats", b => b.querySelector("button[aria-pressed=true]"), 2],
-    [".seg:not([role=tablist])", b => { const i = b.querySelector("input:checked"); return i && i.nextElementSibling; }, 2],
+    [".top .seg[role=tablist]", b => b.querySelector("button[aria-selected=true]"), [5, 10]],
+    [".t-repeats", b => b.querySelector("button[aria-pressed=true]"), [5, 9]],
+    [".wseg", b => { const i = b.querySelector("input:checked"); return i && i.nextElementSibling; }, [5, 9]],
+    [".seg:not([role=tablist])", b => { const i = b.querySelector("input:checked"); return i && i.nextElementSibling; }, [5, 9]],
   ];
 
   /* 4. «Поток»: отдельная стеклянная капсула, медно-бордовая */
@@ -160,7 +161,7 @@
     const L = document.createElement("i");
     L.className = "st-lens";
     b.appendChild(L);
-    glass(L, {variant: "clear", tint: "rgb(236 128 88 / .14)", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 1.05, "--lg-glass-dispersion": 2.2,
+    glass(L, {variant: "clear", tint: "rgb(236 128 88 / .14)", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 1.2,
       boxShadow: RIM + ",inset 0 -2.5px 0 -.5px rgba(235,140,110,.8),inset 0 -12px 18px -12px rgba(220,110,90,.45),0 12px 20px -14px rgba(120,30,30,.45)"}});
   }
 
@@ -183,7 +184,7 @@
       return `<div class="gl-dish" style="--x:${x};--y:${y};--d:${d}"><i class="gl-agar">${col}</i><b class="gl-lid"></b></div>`;
     }).join("");
     art.after(h);
-    h.querySelectorAll(".gl-lid").forEach(el => glass(el, {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.4, "--lg-glass-dispersion": 3.4,
+    h.querySelectorAll(".gl-lid").forEach(el => glass(el, {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 1.2,
       boxShadow: RIM + ",inset 0 -3px 0 -.5px rgba(178,158,255,.7),inset 0 -16px 24px -14px rgba(170,145,255,.4),0 26px 36px -20px rgba(60,30,140,.4)"}}));
   }
 

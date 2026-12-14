@@ -86,7 +86,7 @@ html .counter .trash:hover:not(:disabled){color:var(--red)}
   background:linear-gradient(180deg,rgba(117,86,238,.14),rgba(117,86,238,.08));box-shadow:inset 0 0 0 .5px rgba(117,86,238,.2),inset 0 1px 0 rgba(255,255,255,.7)}
 
 /* ── переключатели со стеклянной линзой (линзу добавляет glass.js) ── */
-.lg-host{position:relative;isolation:isolate}
+.lg-host{position:relative;isolation:isolate;overflow:visible!important}
 html .lg-host>:is(button,label){position:relative;z-index:1}
 .lg-lens{position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform-origin:50% 50%;will-change:transform;border-radius:var(--r-cap);transition:scale .5s var(--spring),opacity .25s}
 .lg-lens.press{scale:1.06;transition-duration:.18s,.25s}
@@ -115,7 +115,7 @@ html .top .st-tab.gl-st{position:relative;isolation:isolate;border:0;border-radi
 html .top .st-tab.gl-st>span{background:linear-gradient(100deg,#D9733F,#A2283C);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:650}
 html .top .st-tab.gl-st .ico{color:#C2503B}
 html .top .st-tab.gl-st:hover{background:#fff}
-.st-lens{position:absolute;inset:4px;border-radius:var(--r-cap);z-index:2;pointer-events:none;opacity:.85;transition:opacity .3s}
+.st-lens{position:absolute;inset:-6px 2px;border-radius:var(--r-cap);z-index:2;pointer-events:none;opacity:.85;transition:opacity .3s}
 html .top .st-tab.gl-st[aria-pressed=true] .st-lens{opacity:1}
 html .top .st-tab.gl-st[aria-pressed=true]{box-shadow:var(--rim),0 0 0 1px rgba(210,100,70,.35),0 12px 28px -14px rgba(160,50,40,.55)}
 
