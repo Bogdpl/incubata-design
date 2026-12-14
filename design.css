@@ -29,26 +29,6 @@ body{background:var(--bg)}
 .dock{border-radius:24px}
 dialog{border-radius:var(--r-card)}
 
-/* ── заголовок: «МБЧ» стеклянными буквами, блик проходит один раз ── */
-html .th .title{letter-spacing:-.035em}
-html .th .title .acc{background:linear-gradient(100deg,#6C4DEA 0%,#A58CFF 16%,#6447E4 32%,#C9B6FF 44%,#5A3DDB 58%,#9B84FF 72%,#6A4BE6 86%,#B9A6FF 100%);
-  background-size:230% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-stroke:.8px rgba(255,255,255,.5);filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 12px 18px rgba(100,70,230,.22));
-  animation:glText 2.6s cubic-bezier(.3,.7,.2,1) .3s both}
-@keyframes glText{from{background-position:100% 0}to{background-position:0 0}}
-
-/* ── картинка: три чашки под стеклом вместо старой иллюстрации ── */
-#panel-mbch .th-art{display:none}
-.gl-hero{--u:1;position:absolute;right:0;top:50%;width:calc(var(--u)*400px);height:calc(var(--u)*270px);margin-top:calc(var(--u)*-112px);z-index:-1;pointer-events:none}
-@media(max-width:1000px){.gl-hero{--u:.78}}
-@media(max-width:700px){.gl-hero{--u:.44;top:30%;right:-6px}}
-.gl-dish{position:absolute;left:calc(var(--u)*var(--x)*1px);top:calc(var(--u)*var(--y)*1px);width:calc(var(--u)*var(--d)*1px);aspect-ratio:1;border-radius:50%}
-.gl-agar{position:absolute;inset:11%;border-radius:50%;overflow:hidden;
-  background:radial-gradient(circle at 38% 32%,#FBF8FF 0%,#E3D7FF 34%,#C2A9FF 72%,#A88AF6 100%);box-shadow:inset 0 -6px 14px rgba(90,50,200,.25),inset 0 3px 6px rgba(255,255,255,.7)}
-.gl-agar s{position:absolute;width:calc(var(--u)*var(--c)*1px);aspect-ratio:1;margin:calc(var(--u)*var(--c)*-.5px);border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#8E86A3,#3A3548 60%,#1D1A26);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25)}
-.gl-lid{position:absolute;inset:0;border-radius:50%}
-
 /* ── главная кнопка: сплошной акцент с бликом, без «желе» ── */
 .btn,.enter-btn,.cat-quiz,html body .btn.sh-ghost.t-sheet,html #totals .btn.t-sheet{background:var(--prime);color:#fff;border:0;border-radius:var(--r-cap);box-shadow:var(--prime-sh);text-shadow:none}
 .btn:hover,.enter-btn:hover,html body .btn.sh-ghost.t-sheet:hover,html #totals .btn.t-sheet:hover{background:linear-gradient(180deg,#9479F8,#7859EE);color:#fff}
@@ -81,40 +61,6 @@ html .counter .trash:hover:not(:disabled){color:var(--red)}
 .sh-size{border-radius:var(--r-cap)}
 .sh-size button[aria-pressed=true]{background:#fff;color:#5B3EDB;box-shadow:0 1px 3px rgba(30,20,70,.14)}
 
-/* ── переключатели со стеклянной линзой (линзу добавляет glass.js) ── */
-.lg-host{position:relative;isolation:isolate;overflow:visible!important}
-html .lg-host>:is(button,label){position:relative;z-index:1}
-.lg-lens{position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform-origin:50% 50%;will-change:transform;border-radius:var(--r-cap);transition:scale .5s var(--spring),opacity .25s}
-.lg-lens.press{scale:1.06;transition-duration:.18s,.25s}
-.lg-lens.lg-fallback{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 -2.5px 0 -.5px rgba(178,158,255,.8),0 14px 22px -14px rgba(30,15,80,.45)}
-html .lg-host button,html .lg-host label{transition:color .35s}
-html .lg-host button[aria-selected=true],html .lg-host button[aria-pressed=true],html .lg-host input:checked+label{background:transparent!important;box-shadow:none!important;color:var(--blue)!important}
-
-/* ── меню разделов: капсула из белого стекла, вкладки одной ширины ── */
-html .top .seg[role=tablist]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;
-  background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
-  box-shadow:var(--rim),0 0 0 .5px rgba(60,50,110,.08),0 10px 26px -16px rgba(40,30,90,.35);border:0;border-radius:var(--r-cap);padding:4px}
-html .top .seg[role=tablist] button{color:#7A7889;border-radius:var(--r-cap);justify-content:center;min-width:0;padding-inline:18px}
-html .top .seg[role=tablist] button:hover{color:var(--ink)}
-html .top .seg .tab-ico{transition:scale .45s var(--spring)}
-html .top .seg button[aria-selected=true] .tab-ico{scale:1.08}
-@media(max-width:700px){
-  html .top .seg[role=tablist]{border-radius:28px;padding:5px}
-  html .top .seg[role=tablist] button{border-radius:23px;padding-inline:0}
-  .dock{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:var(--rim),0 0 0 .5px rgba(60,50,110,.08),0 16px 34px -14px rgba(40,30,90,.4)}
-}
-
-/* ── «Поток»: отдельная капсула того же стекла, медно-бордовая ── */
-html .top .st-tab.gl-st{position:relative;isolation:isolate;border:0;border-radius:var(--r-cap);padding:0 22px;
-  background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
-  box-shadow:var(--rim),0 0 0 .5px rgba(120,50,40,.1),0 10px 26px -16px rgba(120,40,30,.4);color:#A23A33;text-shadow:none}
-html .top .st-tab.gl-st>span{background:linear-gradient(100deg,#D9733F,#A2283C);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:650}
-html .top .st-tab.gl-st .ico{color:#C2503B}
-html .top .st-tab.gl-st:hover{background:#fff}
-.st-lens{position:absolute;inset:4px;border-radius:var(--r-cap);z-index:2;pointer-events:none;opacity:.85;transition:opacity .3s}
-html .top .st-tab.gl-st[aria-pressed=true] .st-lens{opacity:1}
-html .top .st-tab.gl-st[aria-pressed=true]{box-shadow:var(--rim),0 0 0 1px rgba(210,100,70,.35),0 12px 28px -14px rgba(160,50,40,.55)}
-
 /* ── лишний текст убран: подсказки под полями, пустое состояние коротко ── */
 #panel-mbch .hint,#panel-mbch .sup-n{display:none}
 #panel-mbch .empty{font-size:0}
@@ -130,41 +76,6 @@ html .top .st-tab.gl-st[aria-pressed=true]{box-shadow:var(--rim),0 0 0 1px rgba(
 main>[role=tabpanel]:not([hidden]){animation:glPanel .3s ease-out both}
 @keyframes glPanel{from{opacity:0}}
 
-/* ───── Новый год в стиле стекла ───── */
-html.ny .ny-garland,html.ny .ny-snow{display:none!important}
-.gl-garland{display:none}
-html.ny .gl-garland{display:block;position:absolute;top:0;left:0;right:0;height:48px;overflow:hidden;pointer-events:none;z-index:1;contain:strict}
-.gl-garland svg{position:absolute;left:0;top:0;overflow:visible}
-.gl-garland .gw{fill:none;stroke:rgba(117,86,238,.4);stroke-width:1.4}
-.gl-garland .gw2{fill:none;stroke:rgba(255,255,255,.9);stroke-width:.6;transform:translateY(-.6px)}
-.gb{position:absolute;top:10px;width:15px;height:26px;margin-left:-7.5px;transform-origin:50% 0;animation:gbSway 5s ease-in-out infinite alternate;will-change:transform}
-.gb.big{width:19px;margin-left:-9.5px;height:31px}
-html.ny .app>header.top{margin-top:30px}
-@keyframes gbSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
-.gb:before{content:"";position:absolute;left:50%;top:0;width:1px;height:7px;margin-left:-.5px;background:rgba(117,86,238,.35)}
-.gb:after{content:"";position:absolute;left:50%;top:6px;width:5px;height:3.5px;margin-left:-2.5px;border-radius:1.5px;background:linear-gradient(180deg,#F4F2FA,#B9B5C8)}
-.gb b{position:absolute;left:0;right:0;bottom:0;aspect-ratio:1;border-radius:50%;
-  box-shadow:inset 0 -2px 4px rgba(60,30,160,.25),inset 0 1.5px 1px rgba(255,255,255,.9),0 4px 8px -3px rgba(80,50,180,.35)}
-.gb-v b{background:radial-gradient(circle at 34% 28%,#fff 0 9%,#E2D8FF 20%,#A991FF 55%,#7457EE 100%)}
-.gb-w b{background:radial-gradient(circle at 34% 28%,#fff 0 12%,#F7F5FD 35%,#DCD6EC 100%)}
-.gb-s b{background:radial-gradient(circle at 34% 28%,#fff 0 10%,#ECEAF3 30%,#B7B3C6 75%,#9C97AE 100%)}
-.gb b:after{content:"";position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(closest-side,rgba(170,145,255,.55),transparent);opacity:0;animation:gbGlow 4s ease-in-out infinite;animation-delay:inherit}
-.gb-w b:after{background:radial-gradient(closest-side,rgba(255,255,255,.95),transparent)}
-@keyframes gbGlow{0%,100%{opacity:0}50%{opacity:1}}
-.gl-snow{display:none}
-html.ny:not(.ny-nosnow) .gl-snow{display:block;position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;contain:strict}
-.gl-snow i{position:absolute;top:0;animation:glFall linear infinite;will-change:transform}
-.gl-snow b{display:block;width:var(--s);height:var(--s);border-radius:50%;opacity:var(--o);
-  background:radial-gradient(circle at 40% 35%,#fff 0 30%,#E4DAFF 52%,rgba(190,170,255,0) 72%);
-  filter:drop-shadow(0 1px 2px rgba(110,80,230,.4));animation:glSway ease-in-out infinite alternate;will-change:transform}
-.gl-snow b.fl{border-radius:0;background:none;filter:drop-shadow(0 1px 3px rgba(110,80,230,.35));
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
-  background:linear-gradient(160deg,#fff,#D9CCFF)}
-@keyframes glFall{from{transform:translate3d(0,-20px,0)}to{transform:translate3d(0,calc(100vh + 20px),0)}}
-@keyframes glSway{from{transform:translate3d(-14px,0,0) rotate(-20deg)}to{transform:translate3d(14px,0,0) rotate(20deg)}}
-@media print{.gl-garland,.gl-snow{display:none!important}}
-
 /* колпак Бориса: фиолетовый бархат вместо красного */
 [fill="#E23B4A"]{fill:#8466F7}
 [stroke="#B7212F"]{stroke:#5B3EDB}
@@ -178,3 +89,121 @@ html.ny:not(.ny-nosnow) .gl-snow{display:block;position:fixed;inset:0;z-index:40
 #totals .t-cmt .t-time{background:var(--field);border:0;border-radius:var(--r-field);box-shadow:none}
 #totals .t-cmt .t-time .f{background:transparent;box-shadow:none}
 #totals .t-cmt textarea.f{border-radius:var(--r-field)}
+
+/* Материал. Блик следует за курсором, а оттенок кромки зависит от направления движения. */
+:root{--ig-press:cubic-bezier(.22,1.43,.34,1);--ig-border:inset 0 0 0 1px #fff,inset 1px 2px 3px #fff,inset 0 -2px 6px #bdb8db34,0 1px 2px #51457216,0 10px 21px -12px #36246332}
+html body{background:#f1f1f7}
+html .intro{background:#f1f1f7}
+html.ny .app>header.top,html .app>header.top{margin-top:0;padding:28px 0 8px;align-items:center}
+html.ny .ny-garland{display:none}
+html.ny .ny-snow{opacity:.33}
+html .top .brand{gap:10px}
+html .top .brand-wm{height:21px}
+html .top .brand-desc{letter-spacing:.065em;font-size:9px}
+.ig-cube{position:relative;display:grid;place-items:center;flex:none;width:47px;aspect-ratio:1;border-radius:26%;background:linear-gradient(135deg,#fff 7%,#f4f3fc66 42%,#c9bee548 75%,white);box-shadow:inset 0 0 0 1px #fff,inset 2px 2px 4px #fff,inset -2px -3px 6px #c5bce24a,0 2px 3px #59437814,0 8px 16px -5px #54389147}
+html .top .ig-cube .brand-mark{width:100%;height:auto}
+.ig-optic,.btn,.icon-btn,.st-tab,.enter-btn,.sh-ghost,.t-rq,.dd-chip{--ig-angle:116deg;--ig-beam:110%;--ig-tilt:124deg;--ig-lit:0;--ig-line:1.55px;--ig-intensity:.28}
+.ig-optic:before,.ig-optic:after,:is(.icon-btn,.btn,.st-tab,.enter-btn,.sh-ghost,.t-rq,.dd-chip):not(.ghost):after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:2;
+}
+.ig-optic:before,:is(.icon-btn,.btn,.st-tab,.enter-btn,.sh-ghost,.t-rq,.dd-chip):not(.ghost):after{
+ background:radial-gradient(ellipse 66% 97% at var(--ig-x,30%) var(--ig-y,20%),#fff6,transparent 65%),linear-gradient(var(--ig-tilt),transparent 22%,#7676cc28 34%,#76eaff66 39%,#fffe 46%,#fffd 49%,#ffe4ec88 53%,#bc80f748 57%,transparent 69%) var(--ig-beam) center/180% 100% no-repeat;
+ opacity:calc(.72 * var(--ig-lit));transition:opacity .16s
+}
+.ig-optic:after,:is(.icon-btn,.btn,.st-tab,.enter-btn):not(.ghost):before{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;padding:var(--ig-line);z-index:3;
+ background:conic-gradient(from var(--ig-angle),#fff,#a3f6ff 25deg,#71b9ff 43deg,#9673ff 62deg,#ff9bd5 73deg,#ffe8c9 92deg,#fff 110deg,#fff4 150deg,#fff 179deg,#ffcae8 207deg,#c59dff 232deg,#8bc1ff 253deg,#b2fbff 271deg,#fff 311deg,#fff5 330deg,#fff);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ opacity:calc(var(--ig-intensity) + .58 * var(--ig-lit));transition:opacity .16s
+}
+.ig-cube{--ig-intensity:.65}
+html .app :where(.icon-btn,.btn,.sh-ghost,.t-rq,.dd-chip):not(.ghost,.enter-btn,.lv-head .icon-btn){position:relative;isolation:isolate}
+html .app .icon-btn:not(.cat-btn):not(.ghost){background:linear-gradient(153deg,#fff 8%,#f9f8ffe3 48%,#e5e3f464 81%,#fff);box-shadow:0 .5px 1.2px #5a48852b,0 3px 6px #4e42751a,inset 0 1.6px 1.2px white,inset 0 -1.6px 1.8px #fff,inset 0 -4px 7px #8871c51e}
+html .btn:not(.sh-ghost),html .enter-btn,html #totals .btn.t-sheet{
+ background:linear-gradient(165deg,#9c83ff 0%,#7951ef 47%,#643de5 86%,#987bfa);
+ box-shadow:0 9px 22px -7px #5230d652,0 2px 3px #37218422,inset 0 1.8px 1.4px #ffffffb3,inset 0 -2px 2px #5531c2a8,inset 0 -4px 10px #d2bbff80,inset 1px 1px 6px #fff4}
+html .btn:after,html .enter-btn:after{mix-blend-mode:soft-light}
+html .app .ico{stroke-width:1.8}
+html .app .icon-btn .ico{width:21px;height:21px}
+
+/* Верхнее меню и общая капсула Бориса и справки */
+.ig-rail{position:relative;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html .ig-rail>:is(button,label){position:relative;z-index:1;touch-action:pan-y}
+html .ig-rail:not(.ig-pair)>:is(button,label),html .app .top .ig-pair>.icon-btn{background:transparent!important;box-shadow:none!important;border-color:transparent!important;transition:color .18s;scale:1}
+html .ig-rail:not(.ig-pair)>:is(button.on,button[aria-selected=true],button[aria-pressed=true],input:checked+label), html .ig-rail .ig-preview{color:#623ad5!important;font-weight:670}
+html .top .seg[role=tablist],html .ig-pair,html .entry .ig-rail.chips,html :is(.wseg,.seg,.t-repeats).ig-rail{
+ border-radius:99px;background:linear-gradient(177deg,#ffffffec,#f7f6fead);box-shadow:var(--ig-border);border:0;overflow:visible}
+html .top .seg[role=tablist]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:5px;width:clamp(390px,36vw,482px);height:50px}
+html .top .seg[role=tablist] button{border-radius:99px;font-size:14px;color:#68667c;padding:0 4px;min-width:0;letter-spacing:-.02em}
+html .top .seg button:hover{color:#493791}
+html .top #tab-stamp{position:relative;isolation:isolate;min-height:50px;border-radius:99px;padding-inline:20px;background:linear-gradient(145deg,#fffd,#fff3ef);color:#b24732;box-shadow:inset 0 0 0 1.3px #fff,inset 0 -4px 9px #da88612e,0 6px 14px -5px #8f433137}
+html .top #tab-stamp[aria-pressed=true]{background:linear-gradient(130deg,#ffdfce,#fff9f6);--ig-intensity:.82}
+html .top #soundToggle{width:46px;height:46px;flex-shrink:0}
+html .top .ig-pair{display:flex;align-items:center;flex:none;margin-left:auto;padding:4px;gap:0;height:50px}
+html .app .top .ig-pair>.icon-btn{display:grid;place-items:center;border:0;width:48px;height:42px;border-radius:99px;overflow:visible;color:#524473}
+html .top .ig-pair>.icon-btn:before,html .top .ig-pair>.icon-btn:after{display:none}
+html .top .ig-pair #catBtn svg{width:35px;height:35px;border-radius:50%;background:#ffead6;box-shadow:0 0 0 1px #efb97570}
+html .top .ig-pair #helpBtn .ico{width:24px;height:24px}
+.ig-lens{
+ --ig-intensity:.73;--ig-line:2px;position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;border-radius:99px;
+ background:linear-gradient(144deg,#fff 6%,#efeaffae 41%,#ded6fed1 80%,#fff 99%);
+ box-shadow:0 5px 15px -4px #4023894d,0 2px 3px #38215d1a,inset 0 0 0 1px #fff,inset 1px 2px 3px white,inset 0 -2px 3px #fff,inset 0 -7px 10px #ae99ed33;
+ transition:opacity .17s,scale .33s var(--ig-press)
+}
+.ig-held .ig-lens{--ig-line:2.5px;transition-duration:.13s}
+html .entry .chips.ig-rail{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;padding:4px;height:48px;margin-top:12px;background:linear-gradient(175deg,#faf9ff,#f0eef9);box-shadow:inset 0 0 0 1px #8171b21c,inset 0 2px 5px #5c47900b,0 2px 6px #4a2a820a}
+html .entry .chips button.chip{padding:0;min-width:0;color:#625c75;font-size:14px;letter-spacing:-.025em;font-weight:560}
+html .entry .chips button:hover{color:#5630c5}
+html .entry>div:first-child{min-width:0;container-type:inline-size}
+@container(max-width:390px){html .entry .chips button.chip{font-size:clamp(10px,3.9cqw,13px)}}
+@media(min-width:701px) and (max-width:1010px){
+ html .app .top{display:grid;grid-template-columns:1fr auto auto;gap:16px 10px}
+ html .top>.brand{grid-area:1/1}
+ html .top>.ig-pair{grid-area:1/2}
+ html .top>#soundToggle{grid-area:1/3}
+ html .top>.seg[role=tablist]{grid-area:2/1/3/3;width:100%;margin:0}
+ html .top>#tab-stamp{grid-area:2/3;justify-self:end}
+}
+@media(min-width:700px) and (max-width:830px){html .entry{grid-template-columns:1fr 250px}}
+@media(max-width:700px){
+ html.ny .app>header.top,html .app>header.top{padding-top:max(18px,env(safe-area-inset-top));gap:8px}
+ html .top .brand{gap:6px;min-width:0}
+ html .top .ig-cube{width:37px}
+ html .top .brand-wm{height:17px}
+ html .top .brand-desc{font-size:7px;letter-spacing:.04em}
+ html .top .ig-pair{padding:3px;height:43px}
+ html .app .top .ig-pair>.icon-btn{width:41px;height:37px}
+ html .top .ig-pair #catBtn svg{width:31px;height:31px}
+ html .top #soundToggle{width:40px;height:40px}
+ html .top .seg[role=tablist]{position:fixed;left:3%;right:3%;width:94%;height:68px;padding:4px;bottom:max(12px,env(safe-area-inset-bottom));border-radius:32px;background:#fcfcffcc;backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 0 0 1px white,0 9px 24px -6px #2c1f6240}
+ html .top .seg[role=tablist] button{font-size:clamp(9px,2.52vw,12px);padding-inline:0;gap:4px;letter-spacing:-.04em}
+ html .top .seg[role=tablist] .ig-lens{border-radius:28px}
+ html .entry-wrap{padding-inline:15px}
+ html .entry .ig-rail.chips{margin-inline:-5px}
+ html .entry .chips.ig-rail{height:46px;padding:3px}
+ .ig-lens{--ig-line:1.6px}
+}
+@media(max-width:360px){html .top .ig-cube{width:30px}html .top .brand-wm{height:15px}html .top .brand-desc{font-size:6px}html .app .top .ig-pair>.icon-btn{width:37px}}
+/* Свет проходит по заголовку синхронно с отражением на крышках. */
+html .th .title{letter-spacing:-.036em;line-height:1.02}
+html #panel-mbch .th{isolation:isolate;margin:32px 0 38px;min-height:clamp(154px,15vw,209px)}
+html #panel-mbch .th .title{max-width:65%;font-size:clamp(48px,6.2vw,86px);font-weight:600}
+html #panel-mbch .th .acc{
+ width:fit-content;padding:0 .045em .06em 0;letter-spacing:-.038em;font-weight:735;
+ background:linear-gradient(121deg,#754ae8 10%,#a395ff 23%,#7251dd 35%,#9a85ff 43%,#c6cbff 47%,#a276ff 51%,#6f44da 60%,#9385fa 72%,#6430d5 79%,#aca9ff 95%) var(--ig-text,46%) center/230% 100%;
+ background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:.95px #ffffffd0;
+ filter:drop-shadow(0 1px 0 #654bc7) drop-shadow(0 3px 2px #6a40e62b) drop-shadow(0 10px 15px #8a64ef40)}
+html #panel-mbch .th-art{display:block;position:absolute;top:50%;right:1%;width:clamp(260px,31vw,412px);height:auto;max-width:43%;transform:translateY(-50%);filter:drop-shadow(0 8px 10px #6338c81a);opacity:1;z-index:-1}
+@media(max-width:700px){
+ html #panel-mbch .th{margin:22px 0 24px;min-height:clamp(112px,28vw,172px)}
+ html #panel-mbch .th .title{font-size:clamp(28px,8.55vw,56px);max-width:67%;line-height:1.12}
+ html #panel-mbch .th .acc{font-size:1.27em}
+ html #panel-mbch .th-art{width:40%;max-width:40%;right:-2%;top:57%}
+}
+@media(prefers-reduced-motion:reduce){.ig-lens,.ig-optic:before,.ig-optic:after{transition:none!important}}
+@media print{.ig-lens{display:none!important}}
+
+html .ig-rail:has(.ig-preview)>button:is(.on,[aria-selected=true],[aria-pressed=true]):not(.ig-preview){color:#68667c!important;font-weight:540}
+html .ig-rail.ig-held>.ig-preview{color:#623ad5!important;font-weight:670}
+@media(max-width:700px){html .top .seg[role=tablist]{background:#fafaffed}}

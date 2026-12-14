@@ -24,7 +24,7 @@ function glBuild(h, P) {
   const b = h.lastIndexOf("</body>");
   must(b > 0, "</body>");
   must(!P.js.includes("</script") && !P.css.includes("</style"), "чистый код дизайна");
-  h = h.slice(0, b) + '<style id="gl-design">' + P.css + '</style>\n<script type="module">' + P.js + "</script>\n" + h.slice(b);
+  h = h.slice(0, b) + '<style id="gl-design">' + P.css + '</style>\n<script src="./liquid-glass.js?v=1"></script>\n<script type="module">' + P.js + "</script>\n" + h.slice(b);
   return {html: h, reduced: n};
 }
 if (typeof module !== "undefined") module.exports = glBuild;
