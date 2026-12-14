@@ -36,14 +36,43 @@
     cat.before(helpers);
     helpers.append(cat, help);
   }
+  // Сохраняем фирменное начертание. Внутри прозрачной плитки — буква i.
   const mark = $('#brand .brand-mark');
   if (mark) {
     const cube = make('ig-cube ig-optic');
     mark.before(cube);
     cube.append(mark);
-    mark.querySelectorAll(':scope > rect').forEach((e) => e.remove());
+    const defs = $('defs', mark);
+    defs.insertAdjacentHTML(
+      'beforeend',
+      `
+      <linearGradient id="ig-stem" x1="0" x2=".95" y1=".1" y2=".88">
+        <stop stop-color="#bfadff"/><stop offset=".46" stop-color="#8054f5"/>
+        <stop offset=".78" stop-color="#5833cf"/><stop offset="1" stop-color="#9289ff"/>
+      </linearGradient>
+      <radialGradient id="ig-dot" cx=".28" cy=".2" r=".92">
+        <stop stop-color="#e0e9ff"/><stop offset=".47" stop-color="#9a87fa"/>
+        <stop offset=".82" stop-color="#6540dc"/><stop offset="1" stop-color="#b39bff"/>
+      </radialGradient>`,
+    );
+    const monogram = `<g class="ig-sign">
+      <path d="M37 57c5-9 17-15 25-13 9 2 11 9 8 18l-7 19c-1 4 2 5 5 4l12-6c3-1 6 2 4 5-6 10-17 16-28 15-12-1-18-9-14-20l7-19c1-3-1-4-4-2l-4 3c-3 2-6-1-4-4Z" fill="url(#ig-stem)"/>
+      <path d="M44 86c-1-6 8-24 8-27" fill="none" stroke="#fff" stroke-opacity=".53" stroke-linecap="round" stroke-width="2.1"/>
+      <circle cx="69" cy="27.8" r="13.4" fill="url(#ig-dot)"/>
+      <path d="M59 27a10 10 0 0 1 9-9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+    </g>`;
+    mark.replaceChildren(defs);
+    mark.insertAdjacentHTML('beforeend', monogram);
+    const intro = $('.intro-mark');
+    if (intro) {
+      intro.replaceChildren();
+      intro.insertAdjacentHTML(
+        'beforeend',
+        '<rect x="1" y="1" width="118" height="118" rx="29" fill="#faf9ff" stroke="#fff" stroke-width="2"/>' +
+          monogram,
+      );
+    }
   }
-
   // Направление движения управляет и цветом на кромке, и углом блика.
   function light(node, t, y, level, dir = 0) {
     const style = node.style;
@@ -136,17 +165,15 @@
                 hidden: true,
               }),
             );
-          filters
-            .get(b)
-            .update({
-              hidden: false,
-              x: clamp(x - g.x, -g.w * 0.32, g.w * 0.32) + dir * 1.8,
-              y: 0,
-              width: g.w,
-              height: g.h,
-              radius: g.h / 2,
-              refraction: amp * (0.48 + speed * 0.54) * Math.sqrt(coverage),
-            });
+          filters.get(b).update({
+            hidden: false,
+            x: clamp(x - g.x, -g.w * 0.32, g.w * 0.32) + dir * 1.8,
+            y: 0,
+            width: g.w,
+            height: g.h,
+            radius: g.h / 2,
+            refraction: amp * (0.48 + speed * 0.54) * Math.sqrt(coverage),
+          });
         });
       } else rest();
     }
@@ -170,22 +197,80 @@
       oldWidth = f.w;
       position.set(f.x, { immediate });
     }
+    // Координаты курсора живут отдельно от выбранного приложением значения.
+    const follow = menus || prefix;
+    let pointerX = null;
+    const lensTarget = () => {
+      if (pair) return hover || box.querySelector('button:focus-visible');
+      if (follow && hover) return hover;
+      return selected();
+    };
     function sync(jump = false) {
       if (drag) return;
-      const item = pair
-        ? hover || box.querySelector('button:focus-visible')
-        : selected() || (prefix ? hover : null);
-      if (!jump && item === chosen) return;
+      if (follow && pointerX !== null && hover && !motion.matches) {
+        followAt(pointerX, jump);
+        return;
+      }
+      const item = lensTarget();
+      if (!jump && item === chosen && (!item || position.target === geom[list.indexOf(item)]?.x)) return;
       show(item, jump);
     }
     function measure() {
       list = labels();
       geom = list.map(rectOf);
+      if (!list.includes(hover)) {
+        hover = null;
+        pointerX = null;
+      }
       if (!list.length) {
         show(null);
         return;
       }
       sync(true);
+    }
+    const nearest = (x) => {
+      let n = 0,
+        best = Infinity;
+      geom.forEach((g, i) => {
+        const distance = Math.abs(x - g.x - g.w / 2);
+        if (distance < best) {
+          best = distance;
+          n = i;
+        }
+      });
+      return list[n];
+    };
+    function followAt(clientX, jump = false) {
+      if (!list.length) return;
+      const x = clientX - box.getBoundingClientRect().left;
+      const item = nearest(x);
+      hover = item;
+      if (motion.matches) {
+        show(item, true);
+        return;
+      }
+      const f = geom[list.indexOf(item)];
+      const target = clamp(x - f.w / 2, geom[0].x, geom.at(-1).x);
+      const immediate = jump || !shown;
+      if (item !== chosen || !shown) {
+        chosen = item;
+        shown = true;
+        lens.style.opacity = '1';
+        lens.style.width = f.w + 'px';
+        lens.style.height = f.h + 'px';
+        oldWidth = f.w;
+      }
+      position.set(target, { immediate });
+    }
+    function returnLens() {
+      hover = null;
+      pointerX = null;
+      if (!drag) sync();
+    }
+    function hoverItem(item) {
+      if (hover === item) return;
+      hover = item;
+      if (!drag && pair) sync();
     }
     const watch = new ResizeObserver(measure);
     watch.observe(box);
@@ -195,22 +280,14 @@
       attributes: true,
       attributeFilter: ['aria-selected', 'aria-pressed', 'class', 'checked'],
     });
-    const nearest = (x) => {
-      let n = 0,
-        best = Infinity;
-      geom.forEach((g, i) => {
-        const d = Math.abs(x - g.x - g.w / 2);
-        if (d < best) {
-          best = d;
-          n = i;
-        }
+    if (follow) {
+      box.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch' || drag) return;
+        pointerX = e.clientX;
+        followAt(pointerX);
       });
-      return list[n];
-    };
-    function hoverItem(item) {
-      if (hover === item) return;
-      hover = item;
-      if (!drag && (pair || (prefix && !selected()))) sync();
+      box.addEventListener('keydown', returnLens);
+      window.addEventListener('blur', returnLens);
     }
     box.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary || e.button !== 0 || !list.length) return;
@@ -218,6 +295,7 @@
       if (!item || item.disabled || item.control?.disabled || !list.includes(item)) return;
       clearTimeout(waiting);
       skip = false;
+      pointerX = null;
       hover = item;
       if (!shown || pair) show(item);
       if (e.pointerType === 'mouse') item.setPointerCapture(e.pointerId);
@@ -236,6 +314,11 @@
       if (!list.length) return;
       if (!drag) {
         if (e.pointerType === 'touch') return;
+        if (follow) {
+          pointerX = e.clientX;
+          followAt(pointerX);
+          return;
+        }
         const item = e.target.closest('button,label');
         if (item) hoverItem(item);
         if (item && item === chosen && !motion.matches) {
@@ -269,7 +352,13 @@
       preview?.classList.remove('ig-preview');
       preview = null;
       const item = d.moved ? nearest(e.clientX - d.offset) : d.first;
-      hover = e.pointerType === 'touch' ? null : item;
+      const bounds = box.getBoundingClientRect();
+      const within =
+        e.clientX >= bounds.left &&
+        e.clientX <= bounds.right &&
+        e.clientY >= bounds.top &&
+        e.clientY <= bounds.bottom;
+      hover = e.pointerType === 'touch' || !within ? null : item;
       if (e.type === 'pointercancel') {
         hover = null;
         show(selected());
@@ -279,7 +368,7 @@
         skip = true;
         waiting = setTimeout(() => (skip = false), 320);
         if (!item.disabled && !item.control?.disabled) item.click();
-        show(pair ? item : selected() || item);
+        show(pair ? hover : selected() || hover);
       } else if (!pair)
         requestAnimationFrame(() => {
           if (!drag) show(selected() || (prefix ? hover : null));
@@ -297,7 +386,7 @@
     });
     box.addEventListener('pointerleave', () => {
       if (drag) return;
-      hoverItem(null);
+      returnLens();
       if (chosen) light(lens, 0.3, 0.2, 0.08);
     });
     box.addEventListener(
@@ -324,6 +413,7 @@
     box.addEventListener('focusin', () => sync());
     box.addEventListener('focusout', () => requestAnimationFrame(() => sync()));
     controllers.set(box, () => {
+      if (follow) window.removeEventListener('blur', returnLens);
       watch.disconnect();
       mutations.disconnect();
       position.stop();
@@ -372,13 +462,13 @@
     if (motion.matches) return;
     const b = e.target.closest(hot);
     if (last !== b) clear();
-    if (!b || b.disabled || b.closest('.ig-pair')) return;
+    if (!b || b.disabled || b.closest('.ig-pair,.t-sheet,[data-sheet]')) return;
     last = b;
     const r = b.getBoundingClientRect();
     const x = clamp((e.clientX - r.left) / r.width),
       y = clamp((e.clientY - r.top) / r.height);
-    light(b, x * 0.78 + y * 0.22, y, e.buttons ? 0.96 : 0.66, x - 0.5);
-    const icon = b.querySelector('svg') ? b : null;
+    light(b, x * 0.78 + y * 0.22, y, e.buttons ? 0.65 : 0.39, x - 0.5);
+    const icon = b.matches('.ig-cube') ? b : null;
     if (!engine || !icon || icon.clientWidth < 10) return;
     if (lastIcon !== icon) {
       iconGlass?.destroy();
@@ -423,7 +513,7 @@
       defs.append(gr);
       return gr;
     }
-    const iridescent = gradient(
+    gradient(
       'ig-rim',
       [
         [0, '#9385ea'],
@@ -475,15 +565,7 @@
       ],
       { x1: 0, y1: 0, x2: 1, y2: 0.32 },
     );
-    const bands = [$('#tmA', art), $('#tmC', art)];
-    bands.forEach((g, i) =>
-      $$('stop', g).forEach((stop, j) =>
-        stop.setAttribute(
-          'stop-color',
-          (i ? ['#a991fd', '#54419a', '#2e1d56'] : ['#f5edff', '#c6abff', '#9566eb'])[j],
-        ),
-      ),
-    );
+
     $$(':scope > g', art).forEach((dish, i) => {
       const [bottom, wall, top, inside] = dish.children;
       const x = +top.getAttribute('cx'),
@@ -511,12 +593,156 @@
       top.setAttribute('fill', 'url(#ig-top)');
       top.setAttribute('stroke', 'url(#ig-rim)');
       top.setAttribute('stroke-width', '2.3');
-      inside.setAttribute('stroke', '#a894e3');
-      inside.setAttribute('stroke-width', '1.2');
+      // Светлый внутренний слой и мягкие волны вместо контрастных точек.
+      // Все размеры берём из исходного контура для согласования перспективы.
+      const surface = svgEl('g', {
+        transform: 'translate(' + x + ' ' + y + ') scale(' + rx / 100 + ' ' + ry / 100 + ')',
+      });
+      const clipId = 'ig-pool-' + i;
+      const clip = svgEl('clipPath', { id: clipId });
+      clip.append(svgEl('ellipse', { cx: 0, cy: 3, rx: 90, ry: 84 }));
+      defs.append(clip);
+      const pool = svgEl('g', { 'clip-path': 'url(#' + clipId + ')' });
+      const hue = ['#b8e3ff', '#c6bdff', '#f2caff'][i];
+      const poolPaint = gradient(
+        'ig-water-' + i,
+        [
+          [0, '#e1dcff'],
+          [0.38, '#f5f2ff'],
+          [0.69, hue],
+          [1, '#b4a1f7'],
+        ],
+        { x1: 0.25, y1: 0, x2: 0.68, y2: 1 },
+      );
+      const wave = gradient(
+        'ig-tide-' + i,
+        [
+          [0, '#ac91ff', 0.65],
+          [0.42, '#e0e9ff', 0.49],
+          [0.68, '#b3a5ff', 0.68],
+          [1, '#f8efff', 0.94],
+        ],
+        { x1: 0.18, y1: 0, x2: 0.86, y2: 0.66 },
+      );
+      pool.append(
+        svgEl('rect', { x: -100, y: -100, width: 200, height: 200, fill: 'url(#' + poolPaint.id + ')' }),
+      );
+      const curves = [
+        'M-105 27 Q-48 59 3 6 T105 -21',
+        'M-105 -23 C-36 -76 -2 79 105 -24',
+        'M-105 1 C-35 74 9 -67 105 13',
+      ];
+      pool.append(
+        svgEl('path', {
+          d: curves[i] + ' V110 H-105Z',
+          fill: 'url(#' + wave.id + ')',
+          stroke: '#fff',
+          'stroke-width': 1.4,
+          'stroke-opacity': 0.78,
+        }),
+      );
+      pool.append(
+        svgEl('path', {
+          d: 'M-98 45 Q-38 80 22 35 T100 31 V100H-98Z',
+          fill: '#bca5fa',
+          'fill-opacity': 0.38,
+          stroke: '#fff',
+          'stroke-opacity': 0.53,
+          'stroke-width': 1.7,
+        }),
+      );
+      const drops = [
+        [
+          [28, 8, 11],
+          [45, -21, 4],
+          [-39, 18, 6],
+        ],
+        [
+          [-30, -2, 14],
+          [-9, -28, 5],
+          [42, 18, 8],
+          [30, 35, 3.8],
+        ],
+        [
+          [-31, 15, 7],
+          [20, -10, 13],
+          [39, 17, 5],
+        ],
+      ][i];
+      if (!$('#ig-pearl', defs)) {
+        const pearl = svgEl('radialGradient', { id: 'ig-pearl', cx: '.35', cy: '.27', r: '.8' });
+        for (const [offset, color] of [
+          [0, '#ffffff'],
+          [0.35, '#f2edff'],
+          [0.74, '#b296f2'],
+          [0.92, '#8e7ae6'],
+          [1, '#e3faff'],
+        ])
+          pearl.append(svgEl('stop', { offset, 'stop-color': color }));
+        defs.append(pearl);
+      }
+      for (const [cx, cy, r] of drops) {
+        pool.append(
+          svgEl('ellipse', {
+            cx,
+            cy: cy + 4,
+            rx: r * 1.1,
+            ry: r * 1.34,
+            fill: '#7162cb',
+            'fill-opacity': 0.19,
+            style: 'filter:blur(2px)',
+          }),
+          svgEl('ellipse', {
+            cx,
+            cy,
+            rx: r,
+            ry: r * 1.39,
+            fill: 'url(#ig-pearl)',
+            stroke: '#fff',
+            'stroke-opacity': 0.94,
+            'stroke-width': 0.85,
+          }),
+          svgEl('ellipse', {
+            cx: cx - 0.26 * r,
+            cy: cy - 0.72 * r,
+            rx: r * 0.29,
+            ry: r * 0.22,
+            fill: '#fff',
+          }),
+        );
+      }
+      surface.append(
+        pool,
+        svgEl('ellipse', {
+          cx: 0,
+          cy: 3,
+          rx: 90,
+          ry: 84,
+          stroke: '#fff',
+          'stroke-width': 2,
+          fill: 'none',
+          opacity: 0.8,
+        }),
+      );
+      inside.replaceWith(surface);
+      while (surface.nextSibling) surface.nextSibling.remove();
+      const ray = sweep.cloneNode(true);
+      ray.id = 'ig-reflection-' + i;
+      defs.append(ray);
+      // Отражение привязано к этой чашке, а не к области всего заголовка.
+      const gleam = spring(0.5, (t) =>
+        ray.setAttribute('gradientTransform', 'translate(' + (t - 0.5) * 0.8 + ' 0)'),
+      );
+      dish.addEventListener('pointermove', (e) => {
+        if (motion.matches) return;
+        const rect = top.getBoundingClientRect();
+        gleam.set(clamp((e.clientX - rect.left) / rect.width));
+      });
+      dish.addEventListener('pointerleave', () => gleam.set(0.5));
       dish.append(
         ellipse(y, rx - 2, ry - 1.6, { stroke: '#fff', 'stroke-width': '2.6', opacity: 0.87 }),
         ellipse(y + 1, rx - 7, ry - 4, { stroke: 'url(#ig-rim)', 'stroke-width': '2.3' }),
-        ellipse(y - 1, rx - 1, ry - 1, { fill: 'url(#ig-ray)' }),
+        ellipse(y - 1, rx - 1, ry - 1, { fill: 'url(#' + ray.id + ')' }),
         ellipse(y + ry * 0.03, rx - 1, ry - 1, {
           stroke: '#fff',
           'stroke-width': 2.8,
@@ -526,61 +752,22 @@
         }),
       );
     });
-    const letters = $('.acc', hero);
-    let titleLens;
-    function aim(t) {
-      hero.style.setProperty('--ig-text', 108 - 125 * t + '%');
-      if (engine && letters.offsetWidth && !motion.matches) {
-        const w = letters.offsetWidth,
-          h = letters.offsetHeight;
-        titleLens ??= engine.createGlass(letters, {
-          chroma: 0,
-          bezel: 0.9,
-          specular: 0,
-          curvature: 2.1,
-          hidden: true,
-        });
-        titleLens.update({
-          x: (w - h * 0.75) * t,
-          y: 0,
-          width: h * 0.75,
-          height: h,
-          radius: h * 0.38,
-          refraction: Math.abs(t - 0.5) * 8,
-          hidden: Math.abs(t - 0.5) < 0.004,
-        });
-      }
-      sweep.setAttribute('gradientTransform', 'translate(' + (t - 0.5) * 0.81 + ' 0)');
-      iridescent.setAttribute('gradientTransform', 'rotate(' + (t - 0.5) * 38 + ' .5 .5)');
-    }
-    const glint = spring(0.5, aim);
-    hero.addEventListener('pointermove', (e) => {
-      if (motion.matches) return;
-      const r = hero.getBoundingClientRect();
-      glint.set(clamp((e.clientX - r.left) / r.width));
-    });
-    hero.addEventListener('pointerleave', () => glint.set(0.5));
-    hero.addEventListener('pointerdown', (e) => {
-      if (!motion.matches) glint.set(0.88);
-    });
-    hero.addEventListener('pointerup', () => glint.set(0.5));
-    aim(0.5);
   }
-  // Новый набор пиктограмм с едиными штрихами и полупрозрачными заливками.
+  // Пиктограммы в одной сетке 24 × 24, без второй заливки.
   const paths = {
     plus: 'M5 12h14M12 5v14',
     minus: 'M5 12h14',
     x: 'M6 6l12 12M6 18 18 6',
     trash:
-      'M3.5 6.5h17M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5.5 7l.85 11.6Q6.5 21 9 21h6q2.5 0 2.65-2.4L18.5 7M10 10.5v6.2m4-6.2v6.2',
-    help: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM9.1 9a3 3 0 0 1 5.85.65c0 2.5-2.95 2.32-2.95 4.25M12 17.1v.2',
-    dish: 'M2 10.4c0-7.9 20-7.9 20 0s-20 7.9-20 0ZM2 10.4v3.3c0 8.2 20 8.2 20 0v-3.3M8 10h.3m4.7 2h.3m2-3.7h.3',
+      'M4 6.5h16M9 6V4.5q0-1.5 1.5-1.5h3Q15 3 15 4.5V6M6 7l.86 11q.14 2.5 2.64 2.5h5q2.5 0 2.64-2.5L18 7m-7.8 3.5v6.2m3.6-6.2v6.2',
+    help: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9.4 9.2A2.65 2.65 0 0 1 14.6 10c0 1.9-2.6 2.12-2.6 3.77M12 16.8v.12',
+    dish: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM6.1 11A6 6 0 0 1 11 6.1M15.5 10a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 1 1 2.4 0ZM11 15a1 1 0 1 1-2 0 1 1 0 1 1 2 0Zm4.8.8h.1',
     layers:
-      'M3.1 7.3l8-4.1a2 2 0 0 1 1.8 0l8 4.1a.8.8 0 0 1 0 1.4l-8 4a2 2 0 0 1-1.8 0l-8-4a.8.8 0 0 1 0-1.4ZM2.8 12.3l8.4 4.2q.8.4 1.6 0l8.4-4.2M2.8 16.4l8.4 4.2q.8.4 1.6 0l8.4-4.2',
-    tube: 'M8 3h8M9 3v15a3 3 0 1 0 6 0V3M9 12c2-2 4 2 6 0M12.5 7H15',
-    micro: 'M9 3l6 3-4 8-6-3zM8 13l-1 2M17 8c5 3 3 11-2 11H8M3 16h9M4 21h16M12 4l1-2',
-    swap: 'M3 8h17l-5-5M21 16H4l5 5',
-    flow: 'M8 5a2 2 0 0 1 2-2h6l4 4v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2ZM15 3v5h5M4 7v11a3 3 0 0 0 3 3h9M11.5 12h5',
+      'M5.5 3.5h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Zm10.2 0h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1-2 2h-2.8a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2ZM5.5 13.7h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2v-2.8a2 2 0 0 1 2-2Zm10.2 0h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1-2 2h-2.8a2 2 0 0 1-2-2v-2.8a2 2 0 0 1 2-2Z',
+    tube: 'M12 2.5S5 10.1 5 14a7 7 0 1 0 14 0c0-3.9-7-11.5-7-11.5ZM8.5 14.3a3.7 3.7 0 0 0 3.3 3.4',
+    micro: 'M3.5 17.5 10 11l4 4 6.5-8M14 7h6.5v6.5',
+    swap: 'M4 8h16l-4.5-4.5M20 16H4l4.5 4.5',
+    flow: 'M8 5.5Q8 3 10.5 3H17q3 0 3 3v9q0 2.5-2.5 2.5h-7Q8 17.5 8 15ZM4 7.5V17q0 4 4 4h7M11.5 8h5m-5 4H15',
     check: 'M4.5 12.5l5 5 10-11',
     copy: 'M11 8h7q3 0 3 3v7q0 3-3 3h-7q-3 0-3-3v-7q0-3 3-3ZM4 15q-1-1-1-3V6q0-3 3-3h6q2 0 3 1',
     print: 'M6 9V3h12v6M6 17H4q-2 0-2-2v-4q0-2 2-2h16q2 0 2 2v4q0 2-2 2h-2M6 14h12v7H6ZM17 11.6h1',
@@ -590,39 +777,23 @@
     folder: 'M3 7q0-3 3-3h4l3 3h5q3 0 3 3v7q0 3-3 3H6q-3 0-3-3ZM3 10h18',
     clock: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM12 6.5V12l3.5 2',
   };
-  const fills = {
-    dish: 'M2 10.4c0-7.9 20-7.9 20 0s-20 7.9-20 0Z',
-    layers: paths.layers.split('Z')[0] + 'Z',
-    tube: 'M9 12h6v6a3 3 0 0 1-6 0Z',
-    micro: 'M9 3l6 3-4 8-6-3Z',
-    flow: paths.flow.split('Z')[0] + 'Z',
-    help: paths.help.split('Z')[0] + 'Z',
-    trash: 'M6 7h12l-1 13H7Z',
-    print: 'M2 9h20v7H2Z',
-    folder: paths.folder.split('Z')[0] + 'Z',
-    copy: paths.copy.split('Z')[0] + 'Z',
-  };
   for (const [name, d] of Object.entries(paths)) {
     const target = $('symbol#i-' + name);
-    if (!target) continue;
-    const stroke = svgEl('path', {
-      d,
-      fill: 'none',
-      stroke: 'currentColor',
-      'stroke-width': 1.8,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-    });
-    target.replaceChildren(stroke);
-    if (fills[name])
-      target.prepend(
-        svgEl('path', { d: fills[name], fill: 'currentColor', 'fill-opacity': '.14', stroke: 'none' }),
+    if (target)
+      target.replaceChildren(
+        svgEl('path', {
+          d,
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': 1.55,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+        }),
       );
   }
   const sound = $('#soundToggle svg');
   if (sound) {
+    sound.setAttribute('stroke-width', '1.55');
     $('path', sound).setAttribute('d', 'M3 10q0-2 2-2h2l5-4q1.5-1 1.5 1v14q0 2-1.5 1l-5-4H5q-2 0-2-2Z');
-    $('path', sound).setAttribute('fill', 'currentColor');
-    $('path', sound).setAttribute('fill-opacity', '.14');
   }
 })();

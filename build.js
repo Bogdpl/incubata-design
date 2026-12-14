@@ -21,6 +21,9 @@ function glBuild(h, P) {
   h = h.replace(/(src|href)="((?:incubata-[^"]+)|favicon\.ico|apple-touch-icon\.png|icon-192\.png|manifest\.webmanifest)"/g, (x, a, u) => a + '="' + BASE + u + '"')
     .split('fetch("grow.json?v="').join('fetch("' + BASE + 'grow.json?v="')
     .split("'farewell.html").join("'" + BASE + "farewell.html").split('"farewell.html').join('"' + BASE + 'farewell.html');
+  // Сохраняем широкую область «Потока», отключаем растягивание и волну всей страницы.
+  h = h.replace('stWide(t==="stamp",s!=="stamp")', 'stWide(t==="stamp",false)');
+  h = h.replace('REDUCED.matches ? 0 : 1100', '0');
   const b = h.lastIndexOf("</body>");
   must(b > 0, "</body>");
   must(!P.js.includes("</script") && !P.css.includes("</style"), "чистый код дизайна");
