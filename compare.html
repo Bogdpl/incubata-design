@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Incubata · Списки и логотипы</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: light;
+        --bg: #f2f2f8;
+        --line: #dcd9eb;
+        --ink: #212033;
+        --sub: #65627b;
+        --accent: #6042cc;
+        --hover: #f1eefc;
+        --edge: 1px solid var(--line);
+        --shadow: 0 6px 16px -9px #39356322;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.35 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        padding: 0;
+        cursor: pointer;
+        background: none;
+        border: 0;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      input,
+      a {
+        -webkit-tap-highlight-color: transparent;
+      }
+      :focus-visible,
+      input[type='text']:focus {
+        outline: 2px solid #8167ec;
+        outline-offset: 3px;
+      }
+      main {
+        width: min(1170px, 93%);
+        margin: 0 auto;
+        padding: 30px 0 56px;
+      }
+      header,
+      .brand,
+      .tabs,
+      .tools,
+      .line,
+      .choices,
+      .marks,
+      .word,
+      .miniature,
+      .live,
+      .row-head,
+      .action,
+      .pill,
+      .pick,
+      .choice,
+      .identity {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 12px;
+      }
+      .brand,
+      .word,
+      .miniature {
+        gap: 10px;
+      }
+      .brand {
+        justify-self: start;
+      }
+      .brand > svg:first-child {
+        width: 42px;
+        border-radius: 11px;
+        box-shadow: 0 4px 10px #594d8d20;
+      }
+      .word {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .word svg {
+        height: 20px;
+        fill: currentColor;
+        overflow: visible;
+      }
+      .word small {
+        text-transform: uppercase;
+        white-space: nowrap;
+        letter-spacing: 0.065em;
+        font-weight: 600;
+        font-size: 8px;
+        color: #777488;
+      }
+      .tabs {
+        gap: 2px;
+        border-radius: 100px;
+        padding: 4px;
+        background: linear-gradient(175deg, white, #f7f6fc);
+        box-shadow:
+          inset 0 0 0 1px white,
+          0 6px 13px -7px #47396d30;
+      }
+      .tabs a {
+        padding: 10px 24px;
+        border-radius: 100px;
+        font-size: 14px;
+        font-weight: 550;
+        color: var(--sub);
+      }
+      .tabs a[aria-current='page'] {
+        color: #5d3ec9;
+        background: linear-gradient(150deg, #fff, #eeeaff 52%, #e0dafa 88%, #fff);
+        box-shadow:
+          inset 0 0 0 1px white,
+          inset 0 -3px 4px #a996df2e,
+          0 2px 6px #37256726;
+      }
+      .tools {
+        justify-self: end;
+        gap: 8px;
+      }
+      .pill,
+      .pick,
+      .action {
+        white-space: nowrap;
+        gap: 7px;
+        justify-content: center;
+        min-height: 38px;
+        padding: 0 16px;
+        background: white;
+        border: var(--edge);
+        border-radius: 100px;
+        color: #504a69;
+        font-size: 14px;
+        font-weight: 500;
+        transition:
+          box-shadow 0.16s,
+          background 0.16s;
+      }
+      .pill:hover,
+      .pick:hover,
+      .action:hover {
+        box-shadow: 0 3px 10px #45328215;
+        background: #fdfcff;
+      }
+      .line {
+        justify-content: space-between;
+        align-items: end;
+        gap: 15px;
+        margin: 42px 0 28px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 3.8vw, 46px);
+        letter-spacing: -0.05em;
+        line-height: 1.04;
+        font-weight: 660;
+      }
+      p {
+        margin-top: 10px;
+        color: var(--sub);
+        font-size: 15px;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .small {
+        color: #765adb;
+        font-size: 12px;
+        font-weight: 550;
+        letter-spacing: 0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+      .num {
+        margin-right: 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .set {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .set h2 {
+        padding: 0 0 12px 4px;
+      }
+      .combo {
+        position: relative;
+        min-width: 0;
+      }
+      .choice,
+      input[type='text'] {
+        min-width: 0;
+        width: 100%;
+        height: 43px;
+        justify-content: space-between;
+        gap: 6px;
+        border: var(--edge);
+        background: #fff;
+        border-radius: 15px;
+        padding: 0 14px;
+        font-size: 14px;
+        text-align: left;
+        cursor: pointer;
+      }
+      input[type='text'] {
+        cursor: text;
+      }
+      .choice svg,
+      .option svg,
+      .pill svg,
+      .pick svg,
+      .action svg {
+        height: 16px;
+        width: 16px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .choice svg {
+        color: #74708c;
+        transition: transform 0.19s;
+      }
+      .choice[aria-expanded='true'] svg {
+        transform: rotate(180deg);
+      }
+      .choice:hover,
+      .choice:focus-visible,
+      input[type='text']:hover {
+        border-color: #b4a9db;
+      }
+      .slot {
+        min-height: 226px;
+        padding-top: 7px;
+      }
+      #sets:not(:has(.menu:not([hidden]))) .slot {
+        min-height: 0;
+        padding: 0;
+      }
+      .menu {
+        width: 100%;
+        padding: 5px;
+        border: var(--edge);
+        border-radius: 18px;
+        background: white;
+        box-shadow: var(--shadow);
+        position: relative;
+        isolation: isolate;
+        text-align: left;
+        animation: open 0.18s ease-out;
+        transform-origin: center top;
+      }
+      @keyframes open {
+        from {
+          transform: scale(0.975) translateY(-3px);
+          opacity: 0.2;
+        }
+      }
+      .option {
+        height: 41px;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        color: #39354f;
+        font-size: 14px;
+        letter-spacing: -0.01em;
+        border-radius: 12px;
+        user-select: none;
+        position: relative;
+        z-index: 1;
+      }
+      .option .ok {
+        margin-left: auto;
+        color: var(--accent);
+        opacity: 0;
+      }
+      .option[aria-selected='true'] {
+        font-weight: 560;
+        color: var(--accent);
+      }
+      .option[aria-selected='true'] .ok {
+        opacity: 1;
+      }
+      .option.active {
+        background: var(--hover);
+      }
+      .option[aria-selected='true'].active {
+        color: #5132bc;
+      }
+      .pick {
+        align-self: center;
+        gap: 6px;
+        margin-top: 14px;
+        min-height: 36px;
+        font-size: 13px;
+        font-weight: 530;
+      }
+      .pick[aria-pressed='true'] {
+        color: #5531c2;
+        border-color: #bfb0ec;
+        background: #ebe6ff;
+      }
+      .pick svg {
+        width: 14px;
+        height: 14px;
+      }
+      .lens {
+        display: none;
+      }
+      .look2 .menu {
+        background: linear-gradient(158deg, #fff 8%, #f8f6ffdb 60%, #fbfbff);
+        box-shadow:
+          inset 0 0 0 1px #fff,
+          0 6px 20px -7px #66569330;
+        border: 1px solid #fefeff;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+      }
+      .look2 .option {
+        padding-inline: 13px;
+        background: none;
+        border-radius: 30px;
+      }
+      .look2 .lens {
+        pointer-events: none;
+        display: block;
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        top: 5px;
+        height: 41px;
+        border-radius: 40px;
+        transition: transform 0.32s cubic-bezier(0.18, 0.8, 0.24, 1.08);
+        background: linear-gradient(
+          132deg,
+          #fff 1%,
+          #f2eeff 32%,
+          #fcfcff 43%,
+          #e7e2ff 61%,
+          #e1d9ff 86%,
+          #fff
+        );
+        box-shadow:
+          inset 0 0 0 1px #fff,
+          inset 0 -4px 6px #b19be550,
+          0 3px 9px -2px #4e398c35;
+      }
+      .look2 .lens:after,
+      .bubble:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 0.75px;
+        background: conic-gradient(
+          from 25deg,
+          #fff,
+          #97dfff,
+          #ccacff,
+          #ffc2df,
+          #fff9,
+          #fff,
+          #baaffd,
+          #aaeaff,
+          #fff
+        );
+        mask:
+          linear-gradient(black 0 0) content-box,
+          linear-gradient(black 0 0);
+        mask-composite: exclude;
+      }
+      .look3 .menu {
+        border-radius: 15px;
+        padding: 5px 7px;
+      }
+      .look3 .option {
+        gap: 10px;
+        padding: 0 8px;
+        border-radius: 9px;
+      }
+      .look3 .option + .option:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 34px;
+        right: 4px;
+        border-top: 1px solid #eeedf4;
+      }
+      .look3 .option.active:before,
+      .look3 .option.active + .option:before {
+        opacity: 0;
+      }
+      .look3 .option svg:first-child {
+        color: #7b7792;
+      }
+      .look3 .option[aria-selected='true'] svg:first-child {
+        color: #6448cd;
+      }
+      .look3 .option.active {
+        background: #f1f0f7;
+      }
+      .look4 .menu {
+        border-radius: 15px;
+      }
+      .look4 .option {
+        border-radius: 10px;
+      }
+      .look4 .option[aria-selected='true'] {
+        color: white;
+        background: linear-gradient(145deg, #8467ef, #6848d6);
+        box-shadow: 0 2px 5px #472e9026;
+      }
+      .look4 .option[aria-selected='true'] .ok {
+        color: white;
+      }
+      .look5 .menu {
+        background: #fcfcff;
+        padding: 7px 8px;
+        border-radius: 20px;
+      }
+      .look5 .option {
+        height: 37px;
+        background: white;
+        border: var(--edge);
+        border-radius: 22px;
+        padding: 0 11px;
+        gap: 9px;
+      }
+      .look5 .option + .option {
+        margin-top: 4px;
+      }
+      .look5 .option[aria-selected='true'] {
+        background: #f1edff;
+        border-color: #c1b2f3;
+      }
+      .look5 .option.active {
+        box-shadow: inset 0 0 0 1px #a78fec;
+      }
+      .look5 .option .ok {
+        display: none;
+      }
+      .dot {
+        width: 14px;
+        height: 14px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        border: 1px solid #bcb8d0;
+      }
+      [aria-selected='true'] .dot {
+        border-color: #9076e6;
+      }
+      [aria-selected='true'] .dot:before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #7452e8;
+      }
+      .preview {
+        margin-top: 32px;
+        background: #ffffffec;
+        box-shadow: var(--shadow);
+        border-radius: 24px;
+        padding: 22px 24px 24px;
+        scroll-margin-top: 12px;
+      }
+      .row-head {
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .row-head h2 {
+        font-size: 19px;
+      }
+      .live {
+        display: grid;
+        grid-template-columns: 1.32fr 1fr 1fr 0.95fr;
+        gap: 17px;
+        align-items: end;
+      }
+      .field {
+        display: grid;
+        gap: 7px;
+        color: var(--sub);
+        font-size: 13px;
+        font-weight: 500;
+        min-width: 0;
+      }
+      .field .choice,
+      .field input {
+        color: var(--ink);
+        font-weight: 450;
+      }
+      .live .menu {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        z-index: 5;
+        transform-origin: bottom;
+      }
+      .live .menu.below {
+        bottom: auto;
+        top: calc(100% + 6px);
+        transform-origin: top;
+      }
+      .marks {
+        gap: 12px;
+        height: 43px;
+      }
+      .mark {
+        min-width: 36px;
+        min-height: 40px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        cursor: pointer;
+        position: relative;
+        color: #4f4b65;
+        font-size: 14px;
+      }
+      .mark input {
+        opacity: 0;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+      }
+      .bubble {
+        width: 22px;
+        height: 22px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        position: relative;
+        background: linear-gradient(145deg, #fff, #f8f8fd);
+        box-shadow:
+          inset 0 0 0 1px #c4c0db,
+          0 1px 3px #43396110;
+        transition: transform 0.18s;
+      }
+      .bubble:after {
+        opacity: 0.42;
+      }
+      .bubble svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: #542cce;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transform: scale(0.2);
+        opacity: 0;
+        transition: 0.23s cubic-bezier(0.2, 0.8, 0.35, 1.45);
+      }
+      .mark input:checked + .bubble {
+        background: linear-gradient(142deg, white, #eee8ff 43%, #d1c5ff 75%, white);
+        box-shadow:
+          inset 0 0 0 1px #a38ce9,
+          inset 0 -2px 4px #8566ce38,
+          0 2px 5px #6141ba25;
+      }
+      .mark input:checked + .bubble svg {
+        opacity: 1;
+        transform: none;
+      }
+      .mark input:focus-visible + .bubble {
+        outline: 2px solid #8466df;
+        outline-offset: 2px;
+      }
+      .mark:active .bubble {
+        transform: scale(0.9);
+      }
+      .mark:hover .bubble {
+        box-shadow:
+          inset 0 0 0 1px #9f8ae2,
+          0 2px 6px #6750b22b;
+      }
+      footer {
+        padding: 23px 4px;
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-size: 14px;
+        color: #5943bc;
+      }
+      footer a:hover {
+        text-decoration: underline;
+      }
+      .logo-card {
+        padding: 0;
+        min-width: 0;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+        text-align: left;
+        border-radius: 20px;
+        position: relative;
+      }
+      .logo-card h2 {
+        padding-left: 4px;
+      }
+      .artboard {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1/1.1;
+        width: 100%;
+        border-radius: 24px;
+        border: 1px solid #fff9;
+        background: linear-gradient(145deg, #fff, #e8e8f4);
+        box-shadow: 0 6px 12px -10px #35284822;
+        position: relative;
+      }
+      .logo-card[aria-pressed='true'] .artboard {
+        border-color: #b9a9f3;
+        box-shadow: 0 0 0 3px #8e72f21b;
+      }
+      .logo-card .selected {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        width: 23px;
+        height: 23px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #7453db;
+        color: white;
+        opacity: 0;
+      }
+      .logo-card .selected svg {
+        width: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .logo-card[aria-pressed='true'] .selected {
+        opacity: 1;
+      }
+      .sign {
+        position: relative;
+        display: block;
+        width: 66%;
+        aspect-ratio: 1;
+        flex: none;
+        border-radius: 24%;
+        box-shadow:
+          0 10px 21px -9px #43388357,
+          0 1px 3px #70628b23;
+        overflow: hidden;
+      }
+      .sign svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .artboard .sign {
+        transition: scale 0.3s cubic-bezier(0.17, 0.72, 0.28, 1.25);
+      }
+      .artboard .sign:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 28%, #fff5 50%, transparent 68%) var(--shine, 100%)
+          center/230% 100%;
+        opacity: 0;
+        transition: opacity 0.25s;
+        pointer-events: none;
+      }
+      @media (hover: hover) {
+        .logo-card:hover .artboard .sign {
+          scale: 1.04;
+        }
+        .logo-card:hover .artboard .sign:after {
+          opacity: 0.9;
+        }
+      }
+      .logo-card .miniature {
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+      }
+      .logo-card .miniature .word small {
+        display: none;
+      }
+      .logo-card .miniature .word svg {
+        height: 16px;
+      }
+      .logo-card .miniature .sign {
+        width: 34px;
+      }
+      .miniature .sign,
+      .brand .sign {
+        width: 46px;
+        box-shadow: 0 4px 10px -2px #38306636;
+      }
+      .brand .sign {
+        width: 42px;
+      }
+      .identity {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .identity .miniature {
+        border-radius: 17px;
+        padding: 17px 20px;
+        min-height: 84px;
+        gap: 10px;
+        background: #f2f2f8;
+      }
+      #little {
+        background: white;
+        border: 1px solid #e8e7f2;
+      }
+      #little .sign {
+        width: 36px;
+      }
+      #little .word svg {
+        height: 17px;
+      }
+      #little .word small {
+        font-size: 7px;
+      }
+      .size {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 450;
+        color: #706b85;
+      }
+      @media (max-width: 690px) {
+        .brand .sign {
+          width: 36px;
+        }
+        .identity {
+          grid-template-columns: 1fr;
+        }
+        .logo-card .miniature .word svg {
+          height: 14px;
+        }
+        .logo-card .miniature .sign {
+          width: 30px;
+        }
+        .logo-card .miniature {
+          min-height: 34px;
+        }
+        .logo-card .artboard {
+          border-radius: 20px;
+        }
+        .logo-card {
+          gap: 10px;
+        }
+        .logo-card .selected {
+          width: 20px;
+          height: 20px;
+          right: 7px;
+          top: 7px;
+        }
+        .identity .miniature {
+          padding: 14px;
+        }
+        .identity #big .word svg {
+          height: 19px;
+        }
+      }
+      @media (max-width: 365px) {
+        #signs {
+          grid-template-columns: 1fr 1fr;
+          gap: 16px 10px;
+        }
+        .logo-card h2 {
+          font-size: 13px;
+        }
+        .logo-card .miniature .word svg {
+          height: 13px;
+        }
+        .logo-card .miniature .sign {
+          width: 28px;
+        }
+        .size {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 1060px) {
+        .grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 28px 16px;
+        }
+        .live {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 690px) {
+        main {
+          padding-top: 18px;
+          width: 92%;
+        }
+        header {
+          grid-template-columns: 1fr auto;
+          gap: 18px;
+        }
+        .brand > svg:first-child {
+          width: 36px;
+        }
+        .word svg {
+          height: 17px;
+        }
+        .word small {
+          font-size: 7px;
+        }
+        .tabs {
+          grid-row: 2;
+          grid-column: 1/-1;
+          justify-self: stretch;
+        }
+        .tabs a {
+          flex: 1;
+          text-align: center;
+          padding: 9px 5px;
+        }
+        .line {
+          margin: 28px 0 23px;
+          align-items: start;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 23px 11px;
+        }
+        .pill {
+          font-size: 13px;
+          padding: 0 13px;
+        }
+        h2 {
+          font-size: 15px;
+        }
+        .num {
+          margin-right: 5px;
+        }
+        .set h2 {
+          padding-left: 0;
+        }
+        p {
+          font-size: 14px;
+          line-height: 1.45;
+        }
+        .slot {
+          min-height: 226px;
+        }
+        .choice,
+        .option {
+          font-size: 13px;
+          padding-inline: 9px;
+          gap: 4px;
+        }
+        .option {
+          padding-inline: 7px;
+        }
+        .choice {
+          border-radius: 13px;
+        }
+        .look2 .option {
+          padding-inline: 8px;
+        }
+        .look3 .option {
+          padding: 0 4px;
+          gap: 5px;
+        }
+        .look5 .option {
+          padding: 0 8px;
+          gap: 5px;
+        }
+        .look3 .option svg:first-child {
+          width: 14px;
+        }
+        .preview {
+          padding: 17px 14px;
+          border-radius: 20px;
+        }
+        .live {
+          gap: 13px 10px;
+        }
+        .field:first-child,
+        .field:last-child {
+          grid-column: 1/-1;
+        }
+        input[type='text'] {
+          font-size: 16px;
+        }
+        .field .menu {
+          width: max(100%, 165px);
+        }
+        .field:nth-child(3) .menu {
+          right: 0;
+        }
+        .marks {
+          gap: 22px;
+        }
+        .mark {
+          min-width: 44px;
+        }
+        .pick {
+          padding: 0 11px;
+          margin-top: 11px;
+        }
+        footer {
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 365px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .live {
+          grid-template-columns: 1fr;
+        }
+        .line {
+          margin-top: 24px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="./" aria-label="Incubata">
+          <span class="word">
+            <svg class="brand-wm" viewBox="0 -880 4660 920" aria-hidden="true">
+              <path
+                d="M72 0V-538H228V0ZM373 0V-538H522V-389L494 -434Q523 -488 577 -517Q631 -546 700 -546Q764 -546 814 -520Q865 -495 894 -443Q923 -390 923 -308V0H767V-284Q767 -349 738 -380Q710 -411 658 -411Q621 -411 591 -395Q562 -380 546 -348Q529 -316 529 -266V0ZM1324 8Q1237 8 1169 -28Q1101 -63 1063 -126Q1024 -189 1024 -269Q1024 -350 1063 -413Q1101 -475 1169 -510Q1237 -546 1324 -546Q1409 -546 1472 -510Q1535 -475 1565 -409L1444 -344Q1423 -382 1391 -400Q1360 -418 1323 -418Q1283 -418 1251 -400Q1219 -382 1201 -349Q1182 -316 1182 -269Q1182 -222 1201 -189Q1219 -156 1251 -138Q1283 -120 1323 -120Q1360 -120 1391 -138Q1423 -155 1444 -194L1565 -128Q1535 -63 1472 -28Q1409 8 1324 8ZM1882 8Q1815 8 1763 -18Q1710 -44 1681 -97Q1652 -151 1652 -234V-538H1808V-257Q1808 -190 1836 -158Q1865 -127 1917 -127Q1953 -127 1981 -143Q2009 -158 2025 -191Q2041 -223 2041 -272V-538H2197V0H2049V-148L2076 -105Q2049 -49 1996 -21Q1944 8 1882 8ZM2660 8Q2589 8 2538 -22Q2487 -52 2460 -113Q2433 -175 2433 -269Q2433 -364 2461 -425Q2490 -486 2541 -516Q2592 -546 2660 -546Q2736 -546 2796 -512Q2857 -478 2892 -416Q2928 -354 2928 -269Q2928 -185 2892 -123Q2857 -61 2796 -27Q2736 8 2660 8ZM2342 0V-742H2498V-429L2488 -270L2491 -110V0ZM2633 -120Q2672 -120 2703 -138Q2733 -156 2752 -189Q2770 -223 2770 -269Q2770 -316 2752 -349Q2733 -382 2703 -400Q2672 -418 2633 -418Q2594 -418 2563 -400Q2532 -382 2514 -349Q2496 -316 2496 -269Q2496 -223 2514 -189Q2532 -156 2563 -138Q2594 -120 2633 -120ZM3362 0V-105L3352 -128V-316Q3352 -366 3322 -394Q3291 -422 3228 -422Q3185 -422 3144 -408Q3102 -395 3073 -372L3017 -481Q3061 -512 3123 -529Q3185 -546 3249 -546Q3372 -546 3440 -488Q3508 -430 3508 -307V0ZM3198 8Q3135 8 3090 -14Q3045 -35 3021 -72Q2997 -109 2997 -155Q2997 -203 3021 -239Q3044 -275 3095 -295Q3146 -316 3228 -316H3371V-225H3245Q3190 -225 3170 -207Q3149 -189 3149 -162Q3149 -132 3173 -115Q3196 -97 3237 -97Q3276 -97 3307 -115Q3338 -134 3352 -170L3376 -98Q3359 -46 3314 -19Q3269 8 3198 8ZM3869 8Q3774 8 3721 -41Q3668 -89 3668 -185V-657H3824V-187Q3824 -153 3842 -135Q3860 -116 3891 -116Q3928 -116 3954 -136L3996 -26Q3972 -9 3939 -1Q3905 8 3869 8ZM3585 -418V-538H3958V-418ZM4414 0V-105L4404 -128V-316Q4404 -366 4374 -394Q4343 -422 4280 -422Q4237 -422 4196 -408Q4154 -395 4125 -372L4069 -481Q4113 -512 4175 -529Q4237 -546 4301 -546Q4424 -546 4492 -488Q4560 -430 4560 -307V0ZM4250 8Q4187 8 4142 -14Q4097 -35 4073 -72Q4049 -109 4049 -155Q4049 -203 4073 -239Q4096 -275 4147 -295Q4198 -316 4280 -316H4423V-225H4297Q4242 -225 4222 -207Q4201 -189 4201 -162Q4201 -132 4225 -115Q4248 -97 4289 -97Q4328 -97 4359 -115Q4390 -134 4404 -170L4428 -98Q4411 -46 4366 -19Q4321 8 4250 8Z"
+              />
+              <g class="brand-dot">
+                <circle cx="150" cy="-722" r="105" fill="#6655b1" />
+                <ellipse cx="113" cy="-764" rx="34" ry="21" fill="#fff" opacity=".6" />
+              </g>
+            </svg>
+            <small>Помощник микробиолога</small>
+          </span>
+        </a>
+        <nav class="tabs" aria-label="Варианты дизайна">
+          <a href="#menus">Списки</a>
+          <a href="#logos">Логотипы</a>
+        </nav>
+        <div class="tools"><button id="reset" class="pill" type="button">Сбросить</button></div>
+      </header>
+      <section id="menus-panel">
+        <div class="line">
+          <div>
+            <h1>Выпадающие списки</h1>
+            <p>Выберите пункт в любом меню. Кнопка «В строку» покажет этот стиль в примере.</p>
+          </div>
+          <button class="pill" id="toggle" type="button">Свернуть все</button>
+        </div>
+        <div class="grid" id="sets"></div>
+        <section class="preview" id="preview">
+          <div class="row-head">
+            <h2>Пример строки</h2>
+            <span id="current" class="small" aria-live="polite"></span>
+          </div>
+          <div class="live">
+            <label class="field">
+              Наименование
+              <input type="text" value="Пример" id="name" />
+            </label>
+            <div class="field">
+              <span>Формат</span>
+              <div id="format"></div>
+            </div>
+            <div class="field">
+              <span>Категория</span>
+              <div id="category"></div>
+            </div>
+            <div class="field">
+              <span>Несколько вариантов</span>
+              <div class="marks" id="marks"></div>
+            </div>
+          </div>
+        </section>
+        <footer>
+          <a href="./controls.html">← Поля и выбор</a>
+          <a href="#logos">Сравнить логотипы →</a>
+        </footer>
+      </section>
+      <section id="logos-panel" hidden>
+        <div class="line">
+          <div>
+            <h1>Логотип Incubata</h1>
+            <p>Одна чашка, пять вариантов стекла. Нажмите на знак, чтобы увидеть его в шапке.</p>
+          </div>
+        </div>
+        <div id="signs" class="grid"></div>
+        <div id="identity" class="preview">
+          <div class="row-head">
+            <h2>В шапке</h2>
+            <span id="logo-name" class="small" aria-live="polite"></span>
+          </div>
+          <div class="identity">
+            <div class="miniature" id="big"></div>
+            <div class="miniature" id="little"></div>
+          </div>
+        </div>
+        <footer>
+          <a href="#menus">← Сравнить списки</a>
+          <a href="./">Тестовая Incubata ↗</a>
+        </footer>
+      </section>
+    </main>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        all = (s) => [...document.querySelectorAll(s)];
+      const names = ['Чистый', 'Линза', 'С иконками', 'Акцент', 'Капсулы'];
+      const formats = ['Краткий', 'Обычный', 'Подробный', 'Сводный', 'Свой формат'];
+      const categories = ['Группа A', 'Группа B', 'Группа C', 'Группа D', 'Группа E'];
+      const check = 'M5 12.5l4.3 4.3L19 7',
+        arrow = 'M6 9l6 6 6-6';
+      const glyphs = [
+        'M4 8h16M4 15h10',
+        'M4 6h16M4 12h16M4 18h10',
+        'M4 5h16M4 10h16M4 15h16M4 20h12',
+        'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z',
+        'M4 7h3m5 0h8M4 17h8m5 0h3M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+      ];
+      const icon = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+      let mode = 2,
+        menus = [],
+        live = [],
+        format = 1,
+        category = 0;
+      const sequence = (n) => '0' + n;
+      const collate = () => {
+        $('#toggle').textContent = menus.every((m) => m.opened()) ? 'Свернуть все' : 'Открыть все';
+      };
+      function combo(root, look, items, start, name, demo = false) {
+        const id = 'list-' + root.id;
+        root.className = 'combo look' + look;
+        root.innerHTML = `<button class="choice" type="button" aria-haspopup="listbox" aria-controls="${id}" aria-expanded="false"><span></span>${icon(arrow)}</button><div class="slot-wrap ${demo ? 'slot' : ''}"><div role="listbox" id="${id}" aria-label="${name}" class="menu" tabindex="-1" hidden><div class="lens" aria-hidden="true"></div>${items.map((s, i) => `<div class="option" role="option" id="${id}-${i}" aria-selected="false">${look === 3 ? icon(glyphs[i]) : look === 5 ? '<span class="dot"></span>' : ''}<span>${s}</span>${icon(check).replace('<svg', '<svg class="ok"')}</div>`).join('')}</div></div>`;
+        const button = root.querySelector('button'),
+          list = root.querySelector('.menu'),
+          rows = [...list.querySelectorAll('.option')],
+          lens = root.querySelector('.lens');
+        let value = start,
+          active = value;
+        function move(i, highlight = true) {
+          active = i;
+          rows.forEach((r, j) => r.classList.toggle('active', highlight && i === j));
+          list.setAttribute('aria-activedescendant', rows[i].id);
+          if (look === 2) lens.style.transform = 'translate3d(0,' + i * 41 + 'px,0)';
+        }
+        function update() {
+          button.querySelector('span').textContent = items[value];
+          button.setAttribute('aria-label', name + ', ' + items[value]);
+          rows.forEach((r, i) => r.setAttribute('aria-selected', String(i === value)));
+          move(value, false);
+        }
+        function show(visible) {
+          if (visible && !demo)
+            live.forEach((c) => {
+              if (c.root !== root) c.show(false);
+            });
+          button.setAttribute('aria-expanded', String(visible));
+          list.hidden = !visible;
+          if (visible && !demo) {
+            const b = button.getBoundingClientRect();
+            list.classList.toggle(
+              'below',
+              innerHeight - b.bottom > list.offsetHeight + 12 || b.top < list.offsetHeight + 12,
+            );
+          }
+          move(value, false);
+          if (demo) collate();
+        }
+        function choose(i) {
+          value = i;
+          update();
+          show(false);
+          button.focus({ preventScroll: true });
+          if (!demo) {
+            if (items === formats) format = i;
+            else category = i;
+          }
+        }
+        rows.forEach((row, i) => {
+          row.addEventListener('pointerenter', (e) => {
+            if (e.pointerType !== 'touch') move(i);
+          });
+          row.onclick = () => choose(i);
+        });
+        list.onpointerleave = () => move(value, false);
+        button.onclick = () => show(list.hidden);
+        root.onkeydown = (e) => {
+          if (e.key === 'Escape') {
+            show(false);
+            button.focus({ preventScroll: true });
+            return;
+          }
+          if (e.key === 'Tab') {
+            if (!demo) show(false);
+            return;
+          }
+          if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+            e.preventDefault();
+            if (list.hidden) show(true);
+            list.focus({ preventScroll: true });
+            move(
+              e.key === 'Home'
+                ? 0
+                : e.key === 'End'
+                  ? rows.length - 1
+                  : (active + rows.length + (e.key === 'ArrowDown' ? 1 : -1)) % rows.length,
+            );
+          } else if ((e.key === 'Enter' || e.key === ' ') && e.target === list) {
+            e.preventDefault();
+            choose(active);
+          }
+        };
+        update();
+        if (demo) show(true);
+        return {
+          root,
+          show,
+          opened: () => !list.hidden,
+          get: () => value,
+          set(i) {
+            value = i;
+            update();
+          },
+        };
+      }
+      function preview(n, open = false) {
+        mode = n;
+        const picks = all('#sets .pick');
+        picks.forEach((b, i) => {
+          b.setAttribute('aria-pressed', String(n === i + 1));
+          b.innerHTML = n === i + 1 ? icon(check) + 'В строке' : 'В строку' + icon('M5 12h14m-6-6 6 6-6 6');
+        });
+        $('#current').textContent = sequence(n) + ' · ' + names[n - 1];
+        live = [
+          combo($('#format'), n, formats, format, 'Формат'),
+          combo($('#category'), n, categories, category, 'Категория'),
+        ];
+        if (open) {
+          $('#preview').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+          live[0].show(true);
+          $('#format button').focus({ preventScroll: true });
+        }
+      }
+      names.forEach((s, i) => {
+        const n = i + 1;
+        $('#sets').insertAdjacentHTML(
+          'beforeend',
+          `<article class="set"><h2><span class="small num">${sequence(n)}</span>${s}</h2><div id="demo-${n}"></div><button type="button" class="pick" aria-label="Примерить вариант ${n} в строке"></button></article>`,
+        );
+        const entry = $('#demo-' + n);
+        const menu = combo(entry, n, formats, 1, 'Формат, ' + s, true);
+        menus.push(menu);
+        entry.nextElementSibling.onclick = () => {
+          format = menu.get();
+          preview(n, true);
+        };
+      });
+      $('#marks').innerHTML = ['А', 'Б', 'В']
+        .map(
+          (l, i) =>
+            `<label class="mark"><input type="checkbox" ${i === 1 ? 'checked' : ''}><span class="bubble">${icon(check)}</span>${l}</label>`,
+        )
+        .join('');
+      $('#toggle').onclick = () => {
+        const show = !menus.every((m) => m.opened());
+        menus.forEach((m) => m.show(show));
+      };
+      document.addEventListener('pointerdown', (e) => {
+        for (const menu of live) if (!menu.root.contains(e.target)) menu.show(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !e.target.closest('.combo')) {
+          menus.forEach((m) => m.show(false));
+          live.forEach((m) => m.show(false));
+        }
+      });
+      preview(2);
+      collate();
+      // Все образцы построены на геометрии фирменной чашки 120 × 120.
+      const positions = [
+        [47, 51, 6.2],
+        [71, 45, 4],
+        [74, 70, 7.2],
+        [52, 75, 4.2],
+        [62, 59, 2.2],
+      ];
+      const logos = [
+        [
+          'Иней',
+          ['#ffffff', '#faf9ff', '#e2ddf6', '#fbfaff'],
+          ['#efe9ff', '#cdbafb', '#aa8fe6'],
+          ['#9688cf', '#594287', '#372568'],
+          ['#fff', '#d5d0ed', '#fdfbff', '#c8bcdf', '#fff'],
+        ],
+        [
+          'Призма',
+          ['#ffffff', '#eff1ff', '#ddd9f7', '#ffffff'],
+          ['#fff', '#eceafa', '#dad8f1'],
+          ['#e3faff', '#a99bf5', '#6246cd'],
+          ['#fff', '#8fe8ff', '#e5d7ff', '#b09aff', '#ffc9e5', '#fff', '#8bdcfc', '#fff'],
+        ],
+        [
+          'Аметист',
+          ['#fff', '#f8f6ff', '#d7d1f6', '#eeedff'],
+          ['#c8baff', '#9176ed', '#5234bd'],
+          ['#fff', '#f0edff', '#bda8fc'],
+          ['#fff', '#b5a3f6', '#fff', '#cdc3ff', '#f9f8ff'],
+        ],
+        [
+          'Контур',
+          ['#fff', '#fcfdff', '#eef0fc', '#fff'],
+          ['#fff', '#f5f5ff', '#e7e8f9'],
+          ['#fff', '#ece5ff', '#d6c9ff'],
+          ['#aaa4da', '#7871ba', '#a29bdc'],
+        ],
+        [
+          'Перламутр',
+          ['#f6fbff', '#d8e6ff', '#d6c7f5', '#fff5fe'],
+          ['#fffbff', '#e3e3ff', '#c1ccf6'],
+          ['#bde6ff', '#7762dc', '#423c91'],
+          ['#fff', '#f6f7ff', '#bbb9f4', '#fff', '#d4c6ff', '#fff'],
+        ],
+      ];
+      function makeLogo([name, tile, base, dot, rim], index) {
+        const n = index + 1,
+          id = 'lg' + n;
+        const fill = (type) => 'url(#' + id + type + ')';
+        function gradient(type, colors, radial = false) {
+          const tag = radial ? 'radialGradient' : 'linearGradient';
+          const dim = radial ? 'cx=".32" cy=".2" r=".89"' : 'x1=".12" y1="0" x2=".82" y2="1"';
+          return (
+            '<' +
+            tag +
+            ' id="' +
+            id +
+            type +
+            '" ' +
+            dim +
+            '>' +
+            colors
+              .map((c, i) => '<stop offset="' + i / (colors.length - 1) + '" stop-color="' + c + '"/>')
+              .join('') +
+            '</' +
+            tag +
+            '>'
+          );
+        }
+        const outline = n === 4;
+        const balls = positions
+          .map(
+            ([x, y, r]) => `
+ <circle cx="${x}" cy="${y + (outline ? 0 : 1.4)}" r="${r}" fill="#372766" opacity="${outline ? 0 : 0.15}"/>
+ <circle cx="${x}" cy="${y}" r="${r}" fill="${fill('dot')}" stroke="${outline ? '#7d68cd' : n === 2 ? '#9481e9' : '#ffffff77'}" stroke-width="${outline ? 1.7 : 0.6}"/>
+ <ellipse cx="${x - r * 0.33}" cy="${y - r * 0.4}" rx="${r * 0.32}" ry="${r * 0.18}" transform="rotate(-25 ${x} ${y})" fill="#fff" opacity=".8"/>`,
+          )
+          .join('');
+        return `<defs>${gradient('tile', tile)}${gradient('base', base, true)}${gradient('dot', dot, true)}${gradient('rim', rim)}
+ <linearGradient id="${id}light" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".37" stop-color="#fff" stop-opacity=".05"/><stop offset=".49" stop-color="#fff" stop-opacity=".6"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+ <symbol id="${id}" viewBox="0 0 120 120">
+ <rect x=".7" y=".7" width="118.6" height="118.6" rx="28" fill="${fill('tile')}" stroke="#fff" stroke-width="1.5"/>
+ <rect x="1.8" y="1.8" width="116.4" height="116.4" rx="27" fill="none" stroke="${fill('rim')}" stroke-width="${n === 2 ? 2 : 1.3}" opacity=".72"/>
+ <circle cx="60" cy="62.6" r="41.5" fill="#413275" opacity="${outline ? 0.04 : 0.13}"/>
+ <circle cx="60" cy="59" r="41" fill="${outline ? '#fff' : fill('rim')}" stroke="${outline ? '#8278c1' : '#fff'}" stroke-width="${outline ? 1.9 : 1.6}"/>
+ <circle cx="60" cy="59" r="38.4" fill="none" stroke="#fff" stroke-width="${n === 2 ? 1.2 : 2.5}" opacity=".82"/>
+ <circle cx="60" cy="59" r="35" fill="${fill('base')}" stroke="${outline ? '#b9b3e4' : '#52409535'}" stroke-width="${outline ? 1.4 : 1}"/>
+ ${n === 5 ? '<path d="M25 67Q53 47 95 59A35 35 0 0 1 25 67" fill="#fff" opacity=".34"/>' : ''}
+ <circle cx="60" cy="59" r="34" fill="${fill('light')}" opacity="${outline ? 0.25 : n === 1 ? 0.32 : 0.66}"/>
+ ${balls}
+ <path d="M28.5 44a36 36 0 0 1 21.5-20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+ <path d="M68 92q17-4 23-19" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="1.8" stroke-linecap="round"/>
+ </symbol>`;
+      }
+      const spr = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      spr.setAttribute('width', 0);
+      spr.setAttribute('height', 0);
+      spr.setAttribute('aria-hidden', 'true');
+      spr.style.position = 'absolute';
+      spr.innerHTML = logos.map(makeLogo).join('');
+      document.body.prepend(spr);
+      const word = $('.brand .word').outerHTML;
+      const sign = (n) =>
+        '<span class="sign"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#lg' +
+        n +
+        '"/></svg></span>';
+      function selectSign(n) {
+        all('.logo-card').forEach((el, i) => el.setAttribute('aria-pressed', String(i === n - 1)));
+        $('#logo-name').textContent = sequence(n) + ' · ' + logos[n - 1][0];
+        $('#big').innerHTML = sign(n) + word + '<span class="size">46 px</span>';
+        $('#little').innerHTML = sign(n) + word + '<span class="size">36 px</span>';
+        $('.brand').innerHTML = sign(n) + word;
+      }
+      logos.forEach(([name], i) => {
+        const n = i + 1;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'logo-card';
+        card.setAttribute('aria-label', sequence(n) + ' ' + name);
+        card.innerHTML = `<h2><span class="small num">${sequence(n)}</span>${name}</h2><span class="artboard">${sign(n)}<span class="selected">${icon(check)}</span></span><span class="miniature">${sign(n)}${word}</span>`;
+        card.onclick = () => {
+          selectSign(n);
+          if (matchMedia('(max-width:1060px)').matches)
+            $('#identity').scrollIntoView({
+              block: 'nearest',
+              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            });
+        };
+        card.onpointermove = (e) => {
+          if (e.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const b = card.getBoundingClientRect();
+          card.style.setProperty('--shine', (1 - (e.clientX - b.x) / b.width) * 100 + '%');
+        };
+        $('#signs').append(card);
+      });
+      selectSign(1);
+      function route() {
+        const logos = location.hash === '#logos';
+        $('#menus-panel').hidden = logos;
+        $('#logos-panel').hidden = !logos;
+        all('.tabs a').forEach((a, i) => {
+          if (i === Number(logos)) a.setAttribute('aria-current', 'page');
+          else a.removeAttribute('aria-current');
+        });
+        document.title = logos ? 'Incubata · Логотипы' : 'Incubata · Выпадающие списки';
+        window.scrollTo(0, 0);
+      }
+      $('#reset').onclick = () => {
+        if (!$('#logos-panel').hidden) {
+          selectSign(1);
+          return;
+        }
+        menus.forEach((m) => {
+          m.set(1);
+          m.show(true);
+        });
+        $('#name').value = 'Пример';
+        all('.marks input').forEach((b, i) => (b.checked = i === 1));
+        format = 1;
+        category = 0;
+        preview(2);
+      };
+      window.addEventListener('hashchange', route);
+      route();
+    </script>
+  </body>
+</html>
