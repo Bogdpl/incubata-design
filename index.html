@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Incubata · стекло</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#EEEDF3;color:#6E6C7B;font:15px/1.4 system-ui,sans-serif}</style>
+</head>
+<body>
+<p id="msg">Загружаю Инкубату…</p>
+<script>
+/* Песочница дизайна: берёт актуальную Инкубату с сайта и накладывает сверху стекло (glass.css, glass.js из этой папки).
+   Логика и расчёты те же, что на сайте. Нужен интернет. */
+(async () => {
+  const SRC = "https://bogdpl.github.io/mbch-calculator/";
+  const here = new URL(".", location.href).href;
+  try {
+    let h = await (await fetch(SRC + "?v=" + Date.now(), {cache: "no-store"})).text();
+    h = h.replace(/(src|href)="((?:incubata-[^"]+)|favicon\.ico|apple-touch-icon\.png|icon-192\.png|manifest\.webmanifest)"/g, (m, a, u) => `${a}="${SRC}${u}"`)
+         .split('fetch("grow.json?v="').join('fetch("' + SRC + 'grow.json?v="');
+    const tail = `<link rel="stylesheet" href="${here}glass.css?v=${Date.now()}"><script src="${here}glass.js?v=${Date.now()}"><\/script>`;
+    const i = h.lastIndexOf("</body>");
+    h = i < 0 ? h + tail : h.slice(0, i) + tail + h.slice(i);
+    document.open(); document.write(h); document.close();
+  } catch (e) {
+    document.getElementById("msg").textContent = "Не удалось загрузить Инкубату с сайта: нужен интернет. " + e;
+  }
+})();
+</script>
+</body>
+</html>
