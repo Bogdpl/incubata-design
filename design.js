@@ -88,7 +88,7 @@
       s.tx = tx; s.tw = tw;
       const path = springPath(from, tx, tw);
       s.path = path;
-      L.style.transform = tf(from);
+      L.style.transform = tf(path[path.length - 1]);   // под анимацией сразу конечная точка: в конце линза не отскакивает назад
       const anim = L.animate(path.map(p => ({transform: tf(p)})), {duration: path.length * 1000 / 60, easing: "linear"});
       s.anim = anim;
       anim.onfinish = () => { if (s.anim === anim) { settle(); anim.cancel(); } };
