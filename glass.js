@@ -1,32 +1,37 @@
-/* Incubata · жидкое стекло. Двухцветные иконки и стеклянные линзы на пружине поверх приложения. */
+/* Incubata · жидкое стекло. Поверх приложения: логику Инкубаты не трогает. */
 (() => {
   const NS = "http://www.w3.org/2000/svg";
+  const root = document.documentElement;
 
-  /* 0. песочница: анимации всегда включены, даже если в системе стоит «уменьшить движение» */
+  /* 0. песочница: анимации и стекло всегда включены.
+     Инкубата выключает их при «уменьшить движение» и в облегчённом режиме (класс lowfx), отсюда плоская заливка вместо стекла. */
   for (const sh of document.styleSheets) {
     let rules; try { rules = sh.cssRules; } catch (e) { continue; }
     for (let i = rules.length - 1; i >= 0; i--) if (rules[i].media && /prefers-reduced-motion/.test(rules[i].media.mediaText)) sh.deleteRule(i);
   }
+  const noLow = () => { if (root.classList.contains("lowfx")) root.classList.remove("lowfx"); };
+  noLow();
+  new MutationObserver(noLow).observe(root, {attributes: true, attributeFilter: ["class"]});
 
-  /* 1. двухцветные иконки: под каждой замкнутой фигурой лёгкая заливка цветом самой иконки */
+  /* 1. двухцветные иконки: под замкнутой фигурой лёгкая заливка цветом самой иконки */
   const EXTRA = {
     "i-tube": '<path d="M9.8 12h4.4v5.2a2.2 2.2 0 0 1-4.4 0z"/>',
     "i-trash": '<path d="M6.5 7h11l-.9 12.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8z"/>',
     "i-print": '<rect x="3.5" y="8.5" width="17" height="8" rx="1.7"/>',
-    "i-swap": "", "i-plus": "", "i-minus": "", "i-x": "",
+    "i-swap": "", "i-plus": "", "i-minus": "", "i-x": "", "i-down": "", "i-check": "",
   };
   document.querySelectorAll('symbol[id^="i-"]').forEach(s => {
     if (s.dataset.duo) return;
     s.dataset.duo = "1";
     const g = document.createElementNS(NS, "g");
     g.setAttribute("fill", "currentColor");
-    g.setAttribute("fill-opacity", ".2");
+    g.setAttribute("fill-opacity", ".16");
     g.setAttribute("stroke", "none");
     if (s.id in EXTRA) g.innerHTML = EXTRA[s.id];
     else {
       let n = 0;
       [...s.children].forEach(el => {
-        if (n >= 2 || el.getAttribute("fill")) return;
+        if (n >= 1 || el.getAttribute("fill")) return;
         const tag = el.tagName.toLowerCase();
         const closed = /^(circle|rect|ellipse|polygon)$/.test(tag) || (tag === "path" && /z\s*$/i.test(el.getAttribute("d") || ""));
         if (!closed) return;
@@ -39,21 +44,28 @@
     if (g.childNodes.length) s.insertBefore(g, s.firstChild);
   });
 
-  /* 2. стеклянная линза на пружине: едет к выбранному, растягивается в движении, растёт при нажатии */
-  const THICK = {"--lg-blur": "0.6px", "--lg-glass": "rgb(96 86 128 / .05)", "--lg-glass-dispersion": 1.2, "--lg-rim-shine": 0.55, "--lg-glass-bend": 1.7,
-    boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 2px 1px -.5px #fff,inset 0 0 0 5px rgba(255,255,255,.12),inset 0 0 0 6px rgba(255,255,255,.3),inset 0 -2.5px 0 -.5px rgba(178,158,255,.85),inset 0 -12px 18px -12px rgba(170,145,255,.55),0 16px 24px -16px rgba(30,15,80,.45)"};
+  /* 2. настоящее стекло (glisse): преломление и радужный край, как у призмы */
+  const RIM = "inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 2px 1px -.5px #fff,inset 0 0 0 5px rgba(255,255,255,.12),inset 0 0 0 6px rgba(255,255,255,.3)";
+  const THICK = {"--lg-blur": "0.5px", "--lg-glass": "rgb(96 86 128 / .04)", "--lg-glass-dispersion": 3, "--lg-rim-shine": 0.7, "--lg-glass-bend": 1.8,
+    boxShadow: RIM + ",inset 0 -2.5px 0 -.5px rgba(178,158,255,.75),inset 0 -12px 18px -12px rgba(170,145,255,.45),0 14px 22px -16px rgba(30,15,80,.4)"};
+  /* линза-купол, как у переключателя «Посев»: прозрачная, края сильно преломляют, радужная кайма */
+  const DOME = {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 2.4}};
   let mountGlass = null;
   const pending = [];
   const R = "https://cdn.jsdelivr.net/npm/";
+  const glass = (el, opt = {}) => { if (mountGlass) mountGlass(el, opt); else pending.push([el, opt]); };
   Promise.all([import(R + "react@19.3.1/+esm"), import(R + "react-dom@19.3.1/client/+esm"), import(R + "glisse@1.0.2/+esm")])
     .then(([{default: React}, {createRoot}, {Glass}]) => {
-      mountGlass = el => createRoot(el).render(React.createElement(Glass, {style: {position: "absolute", inset: 0, borderRadius: "inherit", ...THICK}}));
-      pending.splice(0).forEach(mountGlass);
+      mountGlass = (el, opt) => createRoot(el).render(React.createElement(Glass, {
+        variant: opt.variant, tint: opt.tint,
+        style: {position: "absolute", inset: 0, borderRadius: "inherit", ...THICK, ...(opt.style || {})}}));
+      pending.splice(0).forEach(([el, opt]) => mountGlass(el, opt));
     })
-    .catch(() => { mountGlass = el => el.classList.add("lg-fallback"); pending.splice(0).forEach(mountGlass); });
+    .catch(() => { mountGlass = el => el.classList.add("lg-fallback"); pending.splice(0).forEach(([el]) => mountGlass(el)); });
 
-  /* Движение линзы считается заранее (пружина) и отдаётся видеокарте одной анимацией (Web Animations, только transform).
-     Так она едет ровно 60 кадров в секунду, даже когда Инкубата в этот момент перестраивает раздел. */
+  /* 3. линза в переключателях. Движение посчитано заранее (пружина) и отдано видеокарте одной анимацией transform:
+     едет ровно, даже когда Инкубата в этот момент перестраивает раздел. Вкладки одной ширины, поэтому в конце
+     стеклу не нужно пересчитывать форму и рывка нет. */
   const K = 420, D = 30;
   function springPath(st, tx, tw) {
     const out = [];
@@ -76,23 +88,23 @@
     const L = document.createElement("div");
     L.className = "lg-lens";
     box.appendChild(L);
-    if (mountGlass) mountGlass(L); else pending.push(L);
+    glass(L, DOME);
     const s = {x: 0, y: 0, w: 0, base: 0, tx: null, tw: 0, anim: null, path: null, shown: false};
     const tf = p => {
-      const str = Math.min(.16, Math.abs(p.vx) / 3200);
-      return `translate3d(${p.x + (p.w - s.base) / 2}px,${s.y}px,0) scale(${p.w / s.base * (1 + str)},${1 - str * .5})`;
+      const str = Math.min(.07, Math.abs(p.vx) / 5000);   // лёгкое растяжение в движении, концы почти не сплющиваются
+      return `translate3d(${p.x + (p.w - s.base) / 2}px,${s.y}px,0) scale(${p.w / s.base * (1 + str)},${1 - str * .4})`;
     };
-    const now = () => {                       // где линза сейчас и с какой скоростью
+    const now = () => {
       if (s.anim && s.path) {
         const i = Math.min(s.path.length - 1, Math.max(0, Math.floor((s.anim.currentTime || 0) / (1000 / 60))));
         return s.path[i];
       }
       return {x: s.x, w: s.w, vx: 0, vw: 0};
     };
-    const settle = () => {                     // в покое: настоящая ширина, без масштаба
+    const settle = () => {
       s.anim = null; s.path = null;
-      s.x = s.tx; s.w = s.tw; s.base = s.tw;
-      L.style.width = s.tw + "px";
+      s.x = s.tx; s.w = s.tw;
+      if (s.base !== s.tw) { s.base = s.tw; L.style.width = s.tw + "px"; }
       L.style.transform = `translate3d(${s.x}px,${s.y}px,0)`;
     };
     const go = (a, jump) => {
@@ -108,7 +120,7 @@
         return;
       }
       const from = now();
-      if (s.anim) { s.anim.cancel(); }
+      if (s.anim) s.anim.cancel();
       s.x = from.x; s.w = from.w;
       s.tx = tx; s.tw = tw;
       const path = springPath(from, tx, tw);
@@ -119,11 +131,9 @@
       anim.onfinish = () => { if (s.anim === anim) { settle(); anim.cancel(); } };
     };
     const place = jump => go(pick(box), jump);
-    /* линза трогается сразу при нажатии, ещё до того, как приложение начнёт перестраивать раздел */
-    box.addEventListener("click", e => {
+    box.addEventListener("click", e => {           // линза трогается сразу, до того как приложение начнёт перестраивать раздел
       const b = e.target.closest("button,label");
-      if (!b || !box.contains(b) || b.disabled) return;
-      go(b.tagName === "LABEL" ? b : b);
+      if (b && box.contains(b) && !b.disabled) go(b);
     }, true);
     new MutationObserver(ms => { if (ms.some(m => !L.contains(m.target))) place(); })
       .observe(box, {subtree: true, attributes: true, attributeFilter: ["aria-selected", "aria-pressed", "class", "hidden"]});
@@ -134,22 +144,79 @@
     addEventListener("pointerup", up); addEventListener("pointercancel", up);
     place(true);
   }
-  /* offsetLeft считается от ближайшего позиционированного предка: им становится сам контейнер (.lg-host) */
   const HOSTS = [
-    [".top .seg[role=tablist]", b => b.querySelector("button[aria-selected=true]"), 2],
+    [".top .seg[role=tablist]", b => b.querySelector("button[aria-selected=true]"), 3],
     [".t-repeats", b => b.querySelector("button[aria-pressed=true]"), 2],
     [".seg:not([role=tablist])", b => { const i = b.querySelector("input:checked"); return i && i.nextElementSibling; }, 2],
   ];
-  const scan = () => HOSTS.forEach(([sel, pick, pad]) => document.querySelectorAll(sel).forEach(b => lens(b, pick, pad)));
+
+  /* 4. «Поток»: отдельная стеклянная капсула, медно-бордовая */
+  function flow() {
+    const b = document.querySelector(".top .st-tab");
+    if (!b || b.querySelector(".st-lens")) return;
+    b.classList.add("gl-st");
+    const L = document.createElement("i");
+    L.className = "st-lens";
+    b.appendChild(L);
+    glass(L, {variant: "clear", tint: "rgb(236 128 88 / .14)", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 2.4,
+      boxShadow: RIM + ",inset 0 -2.5px 0 -.5px rgba(235,140,110,.8),inset 0 -12px 18px -12px rgba(220,110,90,.45),0 12px 20px -14px rgba(120,30,30,.45)"}});
+  }
+
+  /* 5. картинка МБЧ: три чашки Петри под настоящим стеклом, колонии преломляются в крышке */
+  function hero() {
+    const art = document.querySelector("#panel-mbch .th-art");
+    if (!art || art.parentElement.querySelector(".gl-hero")) return;
+    const h = document.createElement("div");
+    h.className = "gl-hero"; h.setAttribute("aria-hidden", "true");
+    const DISH = [[118, 58, 176], [272, 6, 112], [258, 140, 124]];       // x, y, размер (при масштабе 1)
+    let seed = 7;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    h.innerHTML = DISH.map(([x, y, d]) => {
+      let col = "";
+      const n = Math.round(d / 18);
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 36, s = 3 + rnd() * (d > 150 ? 7 : 5);
+        col += `<s style="left:${(50 + Math.cos(a) * r).toFixed(1)}%;top:${(50 + Math.sin(a) * r).toFixed(1)}%;--c:${s.toFixed(1)}"></s>`;
+      }
+      return `<div class="gl-dish" style="--x:${x};--y:${y};--d:${d}"><i class="gl-agar">${col}</i><b class="gl-lid"></b></div>`;
+    }).join("");
+    art.after(h);
+    h.querySelectorAll(".gl-lid").forEach(el => glass(el, {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.4, "--lg-glass-dispersion": 3.4,
+      boxShadow: RIM + ",inset 0 -3px 0 -.5px rgba(178,158,255,.7),inset 0 -16px 24px -14px rgba(170,145,255,.4),0 26px 36px -20px rgba(60,30,140,.4)"}}));
+  }
+
+  /* 6. новая проба появляется с лёгким подпрыгиванием (только transform и прозрачность) */
+  function pops() {
+    const list = document.getElementById("rows");
+    if (!list || list.dataset.glPop) return;
+    list.dataset.glPop = "1";
+    const seen = new Set([...list.children].map(li => li.dataset.id));
+    new MutationObserver(() => {
+      for (const li of list.children) {
+        const id = li.dataset.id;
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        li.animate([
+          {opacity: 0, transform: "translate3d(0,14px,0) scale(.96)"},
+          {opacity: 1, transform: "translate3d(0,-3px,0) scale(1.012)", offset: .55},
+          {transform: "translate3d(0,1px,0) scale(.998)", offset: .8},
+          {opacity: 1, transform: "none"}], {duration: 520, easing: "cubic-bezier(.25,.8,.3,1)"});
+      }
+    }).observe(list, {childList: true});
+  }
+
+  const scan = () => {
+    HOSTS.forEach(([sel, pick, pad]) => document.querySelectorAll(sel).forEach(b => lens(b, pick, pad)));
+    flow(); hero(); pops();
+  };
   scan();
   let st = 0;
   new MutationObserver(() => { clearTimeout(st); st = setTimeout(scan, 150); })
     .observe(document.body, {childList: true, subtree: true});
 
-  /* 3. Новый год в стиле стекла: гирлянда из стеклянных шаров и снег на видеокарте вместо canvas */
-  const root = document.documentElement;
+  /* 7. Новый год в стиле стекла: гирлянда из стеклянных шаров и снег на видеокарте вместо canvas */
   const whenReady = f => document.readyState === "complete" ? setTimeout(f, 0) : addEventListener("load", () => setTimeout(f, 0), {once: true});
-  if (root.classList.contains("ny")) whenReady(() => {   // после того, как Инкубата сама включит праздник
+  if (root.classList.contains("ny")) whenReady(() => {
     /* старый снег на canvas останавливаем; кнопка «Снег» управляет новым. Выключен он, только если вы сами его выключили */
     try {
       if (typeof NYS === "object") { cancelAnimationFrame(NYS.raf); NYS.raf = 0; nySnowFrame = function () { NYS.raf = 0; }; }
