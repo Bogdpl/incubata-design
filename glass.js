@@ -50,6 +50,8 @@
     boxShadow: RIM + ",inset 0 -2.5px 0 -.5px rgba(178,158,255,.75),inset 0 -12px 18px -12px rgba(170,145,255,.45),0 14px 22px -16px rgba(30,15,80,.4)"};
   /* линза-купол, как у переключателя «Посев»: прозрачная, края сильно преломляют, радужная кайма */
   const DOME = {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 1.2}};
+  /* на полосках с подписями изгиб купола мягче: край полоски под линзой гнётся, а текст не двоится */
+  const STRIP = {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 1.35, "--lg-glass-dispersion": 1.2}};
   let mountGlass = null;
   const pending = [];
   const R = "https://cdn.jsdelivr.net/npm/";
@@ -90,7 +92,7 @@
     const L = document.createElement("div");
     L.className = "lg-lens";
     box.appendChild(L);
-    glass(L, DOME);
+    glass(L, STRIP);
     const s = {x: 0, y: 0, w: 0, base: 0, tx: null, tw: 0, anim: null, path: null, shown: false};
     const tf = p => {
       const str = Math.min(.07, Math.abs(p.vx) / 5000);   // лёгкое растяжение в движении, концы почти не сплющиваются
@@ -161,7 +163,7 @@
     const L = document.createElement("i");
     L.className = "st-lens";
     b.appendChild(L);
-    glass(L, {variant: "clear", tint: "rgb(236 128 88 / .14)", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 1.2,
+    glass(L, {variant: "clear", tint: "rgb(236 128 88 / .14)", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 1.35, "--lg-glass-dispersion": 1.2,
       boxShadow: RIM + ",inset 0 -2.5px 0 -.5px rgba(235,140,110,.8),inset 0 -12px 18px -12px rgba(220,110,90,.45),0 12px 20px -14px rgba(120,30,30,.45)"}});
   }
 
@@ -171,12 +173,12 @@
     if (!art || art.parentElement.querySelector(".gl-hero")) return;
     const h = document.createElement("div");
     h.className = "gl-hero"; h.setAttribute("aria-hidden", "true");
-    const DISH = [[118, 58, 176], [272, 6, 112], [258, 140, 124]];       // x, y, размер (при масштабе 1)
+    const DISH = [[150, 40, 132], [290, 0, 104], [276, 130, 112]];       // x, y, размер (при масштабе 1); чашки не наезжают друг на друга
     let seed = 7;
     const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
     h.innerHTML = DISH.map(([x, y, d]) => {
       let col = "";
-      const n = Math.round(d / 18);
+      const n = Math.round(d / 15);
       for (let i = 0; i < n; i++) {
         const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 36, s = 3 + rnd() * (d > 150 ? 7 : 5);
         col += `<s style="left:${(50 + Math.cos(a) * r).toFixed(1)}%;top:${(50 + Math.sin(a) * r).toFixed(1)}%;--c:${s.toFixed(1)}"></s>`;
@@ -184,7 +186,7 @@
       return `<div class="gl-dish" style="--x:${x};--y:${y};--d:${d}"><i class="gl-agar">${col}</i><b class="gl-lid"></b></div>`;
     }).join("");
     art.after(h);
-    h.querySelectorAll(".gl-lid").forEach(el => glass(el, {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 1.2,
+    h.querySelectorAll(".gl-lid").forEach(el => glass(el, {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 1.7, "--lg-glass-dispersion": 1.2,
       boxShadow: RIM + ",inset 0 -3px 0 -.5px rgba(178,158,255,.7),inset 0 -16px 24px -14px rgba(170,145,255,.4),0 26px 36px -20px rgba(60,30,140,.4)"}}));
   }
 
@@ -208,16 +210,30 @@
     }).observe(list, {childList: true});
   }
 
+  /* 7. иконки в «Итого»: стеклянная плитка как у логотипа. Внутри фиолетовый градиент и белая иконка,
+     сверху настоящее стекло: иконка под ним чуть увеличивается, по краю радужная кайма */
+  function tiles() {
+    document.querySelectorAll(".t-row>svg.ico").forEach(svg => {
+      const t = document.createElement("span");
+      t.className = "gl-tile";
+      t.innerHTML = '<i class="gl-tile-bg"></i><b class="gl-tile-glass"></b>';
+      svg.replaceWith(t);
+      t.insertBefore(svg, t.querySelector(".gl-tile-glass"));
+      glass(t.querySelector(".gl-tile-glass"), {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 1.3, "--lg-glass-dispersion": 1.2,
+        boxShadow: RIM + ",inset 0 -2px 0 -.5px rgba(200,180,255,.85),0 6px 12px -6px rgba(80,50,180,.5)"}});
+    });
+  }
+
   const scan = () => {
     HOSTS.forEach(([sel, pick, pad]) => document.querySelectorAll(sel).forEach(b => lens(b, pick, pad)));
-    flow(); hero(); pops();
+    flow(); hero(); pops(); tiles();
   };
   scan();
   let st = 0;
   new MutationObserver(() => { clearTimeout(st); st = setTimeout(scan, 150); })
     .observe(document.body, {childList: true, subtree: true});
 
-  /* 7. Новый год в стиле стекла: гирлянда из стеклянных шаров и снег на видеокарте вместо canvas */
+  /* 8. Новый год в стиле стекла: гирлянда из стеклянных шаров и снег на видеокарте вместо canvas */
   const whenReady = f => document.readyState === "complete" ? setTimeout(f, 0) : addEventListener("load", () => setTimeout(f, 0), {once: true});
   if (root.classList.contains("ny")) whenReady(() => {
     /* старый снег на canvas останавливаем; кнопка «Снег» управляет новым. Выключен он, только если вы сами его выключили */
