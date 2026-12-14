@@ -50,6 +50,8 @@
     boxShadow: RIM + ",inset 0 -2.5px 0 -.5px rgba(178,158,255,.75),inset 0 -12px 18px -12px rgba(170,145,255,.45),0 14px 22px -16px rgba(30,15,80,.4)"};
   /* линза-купол, как у переключателя «Посев»: прозрачная, края сильно преломляют, радужная кайма */
   const DOME = {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 2.4}};
+  /* для подписей в меню изгиб мягче: края преломляют с радугой, а текст под линзой не двоится */
+  const DOME_TXT = {variant: "clear", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 1.05, "--lg-glass-dispersion": 2.2}};
   let mountGlass = null;
   const pending = [];
   const R = "https://cdn.jsdelivr.net/npm/";
@@ -88,7 +90,7 @@
     const L = document.createElement("div");
     L.className = "lg-lens";
     box.appendChild(L);
-    glass(L, DOME);
+    glass(L, DOME_TXT);
     const s = {x: 0, y: 0, w: 0, base: 0, tx: null, tw: 0, anim: null, path: null, shown: false};
     const tf = p => {
       const str = Math.min(.07, Math.abs(p.vx) / 5000);   // лёгкое растяжение в движении, концы почти не сплющиваются
@@ -158,7 +160,7 @@
     const L = document.createElement("i");
     L.className = "st-lens";
     b.appendChild(L);
-    glass(L, {variant: "clear", tint: "rgb(236 128 88 / .14)", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 2.2, "--lg-glass-dispersion": 2.4,
+    glass(L, {variant: "clear", tint: "rgb(236 128 88 / .14)", style: {"--lg-glass-depth": 1, "--lg-glass-bend": 1.05, "--lg-glass-dispersion": 2.2,
       boxShadow: RIM + ",inset 0 -2.5px 0 -.5px rgba(235,140,110,.8),inset 0 -12px 18px -12px rgba(220,110,90,.45),0 12px 20px -14px rgba(120,30,30,.45)"}});
   }
 

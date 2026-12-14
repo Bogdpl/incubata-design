@@ -31,17 +31,17 @@ dialog{border-radius:var(--r-card)}
 
 /* ── заголовок: «МБЧ» стеклянными буквами, блик проходит один раз ── */
 html .th .title{letter-spacing:-.035em}
-html .th .title .acc{background:linear-gradient(100deg,#B7A2FF 0%,#EFEAFF 14%,#8F70FA 30%,#F6E0FF 43%,#7354EF 58%,#D7EEFF 70%,#8266F5 84%,#E7DFFF 100%);
+html .th .title .acc{background:linear-gradient(100deg,#6C4DEA 0%,#A58CFF 16%,#6447E4 32%,#C9B6FF 44%,#5A3DDB 58%,#9B84FF 72%,#6A4BE6 86%,#B9A6FF 100%);
   background-size:230% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-stroke:1px rgba(255,255,255,.7);filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 14px 22px rgba(100,70,230,.25));
+  -webkit-text-stroke:.8px rgba(255,255,255,.5);filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 12px 18px rgba(100,70,230,.22));
   animation:glText 2.6s cubic-bezier(.3,.7,.2,1) .3s both}
 @keyframes glText{from{background-position:100% 0}to{background-position:0 0}}
 
 /* ── картинка: три чашки под стеклом вместо старой иллюстрации ── */
 #panel-mbch .th-art{display:none}
-.gl-hero{--u:1;position:absolute;right:0;top:50%;width:calc(var(--u)*400px);height:calc(var(--u)*270px);margin-top:calc(var(--u)*-135px);z-index:-1;pointer-events:none}
+.gl-hero{--u:1;position:absolute;right:0;top:50%;width:calc(var(--u)*400px);height:calc(var(--u)*270px);margin-top:calc(var(--u)*-112px);z-index:-1;pointer-events:none}
 @media(max-width:1000px){.gl-hero{--u:.78}}
-@media(max-width:700px){.gl-hero{--u:.56;top:46%;opacity:.9}}
+@media(max-width:700px){.gl-hero{--u:.44;top:30%;right:-6px}}
 .gl-dish{position:absolute;left:calc(var(--u)*var(--x)*1px);top:calc(var(--u)*var(--y)*1px);width:calc(var(--u)*var(--d)*1px);aspect-ratio:1;border-radius:50%}
 .gl-agar{position:absolute;inset:11%;border-radius:50%;overflow:hidden;
   background:radial-gradient(circle at 38% 32%,#FBF8FF 0%,#E3D7FF 34%,#C2A9FF 72%,#A88AF6 100%);box-shadow:inset 0 -6px 14px rgba(90,50,200,.25),inset 0 3px 6px rgba(255,255,255,.7)}
@@ -50,8 +50,8 @@ html .th .title .acc{background:linear-gradient(100deg,#B7A2FF 0%,#EFEAFF 14%,#8
 .gl-lid{position:absolute;inset:0;border-radius:50%}
 
 /* ── главная кнопка: сплошной акцент с бликом, без «желе» ── */
-.btn,.enter-btn,.cat-quiz,html body .btn.sh-ghost.t-sheet{background:var(--prime);color:#fff;border:0;border-radius:var(--r-cap);box-shadow:var(--prime-sh);text-shadow:none}
-.btn:hover,.enter-btn:hover,html body .btn.sh-ghost.t-sheet:hover{background:linear-gradient(180deg,#9479F8,#7859EE);color:#fff}
+.btn,.enter-btn,.cat-quiz,html body .btn.sh-ghost.t-sheet,html #totals .btn.t-sheet{background:var(--prime);color:#fff;border:0;border-radius:var(--r-cap);box-shadow:var(--prime-sh);text-shadow:none}
+.btn:hover,.enter-btn:hover,html body .btn.sh-ghost.t-sheet:hover,html #totals .btn.t-sheet:hover{background:linear-gradient(180deg,#9479F8,#7859EE);color:#fff}
 .btn.sh-ghost,.sh-ghost{background:#fff;color:var(--ink);border:0;border-radius:var(--r-cap);box-shadow:var(--ctl)}
 .btn.sh-ghost:hover,.sh-ghost:hover{color:var(--blue)}
 
