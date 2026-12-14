@@ -1,0 +1,180 @@
+/* Incubata · дизайн. Последний блок стилей в файле: один набор правил, без наложения версий.
+   Система: акцент только у главных действий; выбранное = светлое стекло; скругления: капсула 999, поле 14, плитка 10, карточка 28. */
+:root{
+  --bg:#F2F1F7;--surface:#FFFFFF;--field:#F4F3F8;--field-alt:#EFEEF5;--raised:#FFFFFF;
+  --text:#1C1B22;--text-2:#6E6C7B;--text-3:#A9A7B5;--line:rgba(60,50,110,.08);--line-2:rgba(60,50,110,.14);
+  --blue:#7556EE;--blue-hover:#6748E6;--blue-soft:rgba(117,86,238,.1);
+  --acc:#7556EE;--acc-2:#B9A6FF;--act:#7556EE;--act-h:#6748E6;
+  --on:rgba(117,86,238,.1);--on-fg:#5B3EDB;--on-sh:inset 0 0 0 1px rgba(117,86,238,.22);
+  --tint:#F5F3FD;--tint-2:#ECE8FB;--tint-solid:#F3F0FD;--tint-ring:rgba(117,86,238,.14);
+  --ink:#3B3950;--pick:#FFFFFF;--pick-fg:#5B3EDB;--pick-sh:none;
+  --glass:rgba(255,255,255,.72);
+  --r-cap:999px;--r-card:28px;--r-field:14px;--r-tile:10px;
+  --shadow:0 1px 2px rgba(30,20,70,.04),0 10px 28px -18px rgba(30,20,70,.22);
+  --rim:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 1px 0 #fff;
+  --ctl:inset 0 0 0 .5px rgba(60,50,110,.12),0 1px 2px rgba(30,20,70,.06),0 4px 12px -8px rgba(30,20,70,.2);
+  --prime:linear-gradient(180deg,#8B70F7,#7253EC);
+  --prime-sh:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(40,10,140,.2),0 10px 22px -12px rgba(100,70,230,.65);
+  --spring:cubic-bezier(.3,1.5,.5,1);
+}
+body{background:var(--bg)}
+
+/* ── карточки, поля, списки: единые скругления ── */
+.surface,.seed-about,.seed-quiz{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);border-color:transparent}
+.f,select.f,.cb .f{border-radius:var(--r-field)}
+.f{background:var(--field);border-color:transparent;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .25s,background-color .25s}
+.f:hover{background:#F0EFF6}
+.f:focus{background:#fff;box-shadow:inset 0 0 0 1px rgba(117,86,238,.55),0 0 0 4px rgba(117,86,238,.12)}
+.t-list{background:var(--field);border-radius:18px}
+.dock{border-radius:24px}
+dialog{border-radius:var(--r-card)}
+
+/* ── заголовок: «МБЧ» стеклянными буквами, блик проходит один раз ── */
+html .th .title{letter-spacing:-.035em}
+html .th .title .acc{background:linear-gradient(100deg,#6C4DEA 0%,#A58CFF 16%,#6447E4 32%,#C9B6FF 44%,#5A3DDB 58%,#9B84FF 72%,#6A4BE6 86%,#B9A6FF 100%);
+  background-size:230% 100%;background-position:0 0;-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:.8px rgba(255,255,255,.5);filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 12px 18px rgba(100,70,230,.22));
+  animation:glText 2.6s cubic-bezier(.3,.7,.2,1) .3s both}
+@keyframes glText{from{background-position:100% 0}to{background-position:0 0}}
+
+/* ── картинка: три чашки под стеклом вместо старой иллюстрации ── */
+#panel-mbch .th-art{display:none}
+.gl-hero{--u:1;position:absolute;right:0;top:50%;width:calc(var(--u)*400px);height:calc(var(--u)*270px);margin-top:calc(var(--u)*-112px);z-index:-1;pointer-events:none}
+@media(max-width:1000px){.gl-hero{--u:.78}}
+@media(max-width:700px){.gl-hero{--u:.44;top:30%;right:-6px}}
+.gl-dish{position:absolute;left:calc(var(--u)*var(--x)*1px);top:calc(var(--u)*var(--y)*1px);width:calc(var(--u)*var(--d)*1px);aspect-ratio:1;border-radius:50%}
+.gl-agar{position:absolute;inset:11%;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 38% 32%,#FBF8FF 0%,#E3D7FF 34%,#C2A9FF 72%,#A88AF6 100%);box-shadow:inset 0 -6px 14px rgba(90,50,200,.25),inset 0 3px 6px rgba(255,255,255,.7)}
+.gl-agar s{position:absolute;width:calc(var(--u)*var(--c)*1px);aspect-ratio:1;margin:calc(var(--u)*var(--c)*-.5px);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#8E86A3,#3A3548 60%,#1D1A26);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25)}
+.gl-lid{position:absolute;inset:0;border-radius:50%}
+
+/* ── главная кнопка: сплошной акцент с бликом, без «желе» ── */
+.btn,.enter-btn,.cat-quiz,html body .btn.sh-ghost.t-sheet,html #totals .btn.t-sheet{background:var(--prime);color:#fff;border:0;border-radius:var(--r-cap);box-shadow:var(--prime-sh);text-shadow:none}
+.btn:hover,.enter-btn:hover,html body .btn.sh-ghost.t-sheet:hover,html #totals .btn.t-sheet:hover{background:linear-gradient(180deg,#9479F8,#7859EE);color:#fff}
+.btn.sh-ghost,.sh-ghost{background:#fff;color:var(--ink);border:0;border-radius:var(--r-cap);box-shadow:var(--ctl)}
+.btn.sh-ghost:hover,.sh-ghost:hover{color:var(--blue)}
+
+/* ── круглые кнопки: белое стекло, нейтральная иконка ── */
+html .icon-btn:not(.cat-btn):not(.ghost),html .icon-btn#helpBtn{background:#fff;color:var(--ink);border:0;border-radius:var(--r-cap);box-shadow:var(--ctl)}
+html .icon-btn:not(.cat-btn):not(.ghost):hover:not(:disabled),html .icon-btn#helpBtn:hover{background:#fff;color:var(--blue)}
+html .counter .trash:hover:not(:disabled){color:var(--red)}
+.icon-btn:disabled{opacity:.35}
+
+/* ── префиксы: выбранный = светлое стекло с фиолетовым текстом ── */
+.chip{background:#fff;color:var(--text-2);border:0;border-radius:var(--r-cap);box-shadow:var(--ctl)}
+.chip:hover{color:var(--ink)}
+.chip.on{background:rgba(117,86,238,.1);color:#5B3EDB;box-shadow:inset 0 0 0 1px rgba(117,86,238,.28)}
+
+/* ── галочки: как в iOS, плоский акцент, галочка выпрыгивает ── */
+.tick .box{border-radius:8px}
+.tick input:checked+.box,.tick input:indeterminate+.box{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.tick .box svg{scale:.3;transition:opacity .18s,scale .45s var(--spring)}
+.tick input:checked+.box svg.chk,.tick input:indeterminate+.box svg.dash{scale:1}
+.r-tog .tick{border-radius:var(--r-cap)}
+.r-tog .tick:has(input:checked){color:#5B3EDB;background:rgba(117,86,238,.08)}
+
+/* ── переключатель в строке («Развести в» и т.п.): белая плашка, как сегменты iOS ── */
+.wseg{background:var(--field-alt);border-radius:12px;padding:3px}
+.wseg label{border-radius:9px}
+.wseg input:checked+label{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(30,20,70,.14),0 0 0 .5px rgba(30,20,70,.05)}
+.sh-size{border-radius:var(--r-cap)}
+.sh-size button[aria-pressed=true]{background:#fff;color:#5B3EDB;box-shadow:0 1px 3px rgba(30,20,70,.14)}
+
+/* ── переключатели со стеклянной линзой (линзу добавляет glass.js) ── */
+.lg-host{position:relative;isolation:isolate;overflow:visible!important}
+html .lg-host>:is(button,label){position:relative;z-index:1}
+.lg-lens{position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform-origin:50% 50%;will-change:transform;border-radius:var(--r-cap);transition:scale .5s var(--spring),opacity .25s}
+.lg-lens.press{scale:1.06;transition-duration:.18s,.25s}
+.lg-lens.lg-fallback{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 -2.5px 0 -.5px rgba(178,158,255,.8),0 14px 22px -14px rgba(30,15,80,.45)}
+html .lg-host button,html .lg-host label{transition:color .35s}
+html .lg-host button[aria-selected=true],html .lg-host button[aria-pressed=true],html .lg-host input:checked+label{background:transparent!important;box-shadow:none!important;color:var(--blue)!important}
+
+/* ── меню разделов: капсула из белого стекла, вкладки одной ширины ── */
+html .top .seg[role=tablist]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;
+  background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:var(--rim),0 0 0 .5px rgba(60,50,110,.08),0 10px 26px -16px rgba(40,30,90,.35);border:0;border-radius:var(--r-cap);padding:4px}
+html .top .seg[role=tablist] button{color:#7A7889;border-radius:var(--r-cap);justify-content:center;min-width:0;padding-inline:18px}
+html .top .seg[role=tablist] button:hover{color:var(--ink)}
+html .top .seg .tab-ico{transition:scale .45s var(--spring)}
+html .top .seg button[aria-selected=true] .tab-ico{scale:1.08}
+@media(max-width:700px){
+  html .top .seg[role=tablist]{border-radius:28px;padding:5px}
+  html .top .seg[role=tablist] button{border-radius:23px;padding-inline:0}
+  .dock{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:var(--rim),0 0 0 .5px rgba(60,50,110,.08),0 16px 34px -14px rgba(40,30,90,.4)}
+}
+
+/* ── «Поток»: отдельная капсула того же стекла, медно-бордовая ── */
+html .top .st-tab.gl-st{position:relative;isolation:isolate;border:0;border-radius:var(--r-cap);padding:0 22px;
+  background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:var(--rim),0 0 0 .5px rgba(120,50,40,.1),0 10px 26px -16px rgba(120,40,30,.4);color:#A23A33;text-shadow:none}
+html .top .st-tab.gl-st>span{background:linear-gradient(100deg,#D9733F,#A2283C);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:650}
+html .top .st-tab.gl-st .ico{color:#C2503B}
+html .top .st-tab.gl-st:hover{background:#fff}
+.st-lens{position:absolute;inset:4px;border-radius:var(--r-cap);z-index:2;pointer-events:none;opacity:.85;transition:opacity .3s}
+html .top .st-tab.gl-st[aria-pressed=true] .st-lens{opacity:1}
+html .top .st-tab.gl-st[aria-pressed=true]{box-shadow:var(--rim),0 0 0 1px rgba(210,100,70,.35),0 12px 28px -14px rgba(160,50,40,.55)}
+
+/* ── лишний текст убран: подсказки под полями, пустое состояние коротко ── */
+#panel-mbch .hint,#panel-mbch .sup-n{display:none}
+#panel-mbch .empty{font-size:0}
+#panel-mbch .empty b{font-size:16px}
+
+/* ── все нажатия: проседают и пружинят обратно (только scale, без перерисовки) ── */
+:is(.btn,.chip,.icon-btn,.st-tab,.enter-btn,.link,.sh-yn button,.seg button,.seg label,.wseg label,.tick .box,.brand-mark,.t-rq,.variant,.res,.dd-chip){
+  transition-property:background-color,color,box-shadow,opacity,scale;transition-duration:.25s,.25s,.25s,.25s,.5s;transition-timing-function:ease,ease,ease,ease,var(--spring)}
+:is(.btn,.chip,.icon-btn,.st-tab,.enter-btn,.sh-yn button,.seg button,.seg label,.wseg label,.t-rq,.variant,.dd-chip):active:not(:disabled){scale:.94;transition-duration:.25s,.25s,.25s,.25s,.12s}
+.tick:active .box{scale:.85;transition-duration:.12s}
+
+/* раздел появляется мягко (только прозрачность: не ломает липкое «Итого») */
+main>[role=tabpanel]:not([hidden]){animation:glPanel .3s ease-out both}
+@keyframes glPanel{from{opacity:0}}
+
+/* ───── Новый год в стиле стекла ───── */
+html.ny .ny-garland,html.ny .ny-snow{display:none!important}
+.gl-garland{display:none}
+html.ny .gl-garland{display:block;position:absolute;top:0;left:0;right:0;height:48px;overflow:hidden;pointer-events:none;z-index:1;contain:strict}
+.gl-garland svg{position:absolute;left:0;top:0;overflow:visible}
+.gl-garland .gw{fill:none;stroke:rgba(117,86,238,.4);stroke-width:1.4}
+.gl-garland .gw2{fill:none;stroke:rgba(255,255,255,.9);stroke-width:.6;transform:translateY(-.6px)}
+.gb{position:absolute;top:10px;width:15px;height:26px;margin-left:-7.5px;transform-origin:50% 0;animation:gbSway 5s ease-in-out infinite alternate;will-change:transform}
+.gb.big{width:19px;margin-left:-9.5px;height:31px}
+html.ny .app>header.top{margin-top:30px}
+@keyframes gbSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.gb:before{content:"";position:absolute;left:50%;top:0;width:1px;height:7px;margin-left:-.5px;background:rgba(117,86,238,.35)}
+.gb:after{content:"";position:absolute;left:50%;top:6px;width:5px;height:3.5px;margin-left:-2.5px;border-radius:1.5px;background:linear-gradient(180deg,#F4F2FA,#B9B5C8)}
+.gb b{position:absolute;left:0;right:0;bottom:0;aspect-ratio:1;border-radius:50%;
+  box-shadow:inset 0 -2px 4px rgba(60,30,160,.25),inset 0 1.5px 1px rgba(255,255,255,.9),0 4px 8px -3px rgba(80,50,180,.35)}
+.gb-v b{background:radial-gradient(circle at 34% 28%,#fff 0 9%,#E2D8FF 20%,#A991FF 55%,#7457EE 100%)}
+.gb-w b{background:radial-gradient(circle at 34% 28%,#fff 0 12%,#F7F5FD 35%,#DCD6EC 100%)}
+.gb-s b{background:radial-gradient(circle at 34% 28%,#fff 0 10%,#ECEAF3 30%,#B7B3C6 75%,#9C97AE 100%)}
+.gb b:after{content:"";position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(closest-side,rgba(170,145,255,.55),transparent);opacity:0;animation:gbGlow 4s ease-in-out infinite;animation-delay:inherit}
+.gb-w b:after{background:radial-gradient(closest-side,rgba(255,255,255,.95),transparent)}
+@keyframes gbGlow{0%,100%{opacity:0}50%{opacity:1}}
+.gl-snow{display:none}
+html.ny:not(.ny-nosnow) .gl-snow{display:block;position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;contain:strict}
+.gl-snow i{position:absolute;top:0;animation:glFall linear infinite;will-change:transform}
+.gl-snow b{display:block;width:var(--s);height:var(--s);border-radius:50%;opacity:var(--o);
+  background:radial-gradient(circle at 40% 35%,#fff 0 30%,#E4DAFF 52%,rgba(190,170,255,0) 72%);
+  filter:drop-shadow(0 1px 2px rgba(110,80,230,.4));animation:glSway ease-in-out infinite alternate;will-change:transform}
+.gl-snow b.fl{border-radius:0;background:none;filter:drop-shadow(0 1px 3px rgba(110,80,230,.35));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.8 12 6.3l2.5-2.5M9.5 20.2 12 17.7l2.5 2.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  background:linear-gradient(160deg,#fff,#D9CCFF)}
+@keyframes glFall{from{transform:translate3d(0,-20px,0)}to{transform:translate3d(0,calc(100vh + 20px),0)}}
+@keyframes glSway{from{transform:translate3d(-14px,0,0) rotate(-20deg)}to{transform:translate3d(14px,0,0) rotate(20deg)}}
+@media print{.gl-garland,.gl-snow{display:none!important}}
+
+/* колпак Бориса: фиолетовый бархат вместо красного */
+[fill="#E23B4A"]{fill:#8466F7}
+[stroke="#B7212F"]{stroke:#5B3EDB}
+.ny-snowb[aria-pressed=true]{color:var(--blue);border-color:rgba(117,86,238,.35)}
+
+/* ── комментарий к плану посева: в стиле карточек ── */
+#totals .t-cmt{background:#fff;border:0;border-radius:18px;box-shadow:var(--ctl);overflow:hidden}
+#totals .t-cmt>summary{border-radius:18px;transition:background-color .25s}
+#totals .t-cmt>summary:hover{background:var(--field)}
+#totals .t-cmt[open]>summary{border-radius:18px 18px 0 0}
+#totals .t-cmt .t-time{background:var(--field);border:0;border-radius:var(--r-field);box-shadow:none}
+#totals .t-cmt .t-time .f{background:transparent;box-shadow:none}
+#totals .t-cmt textarea.f{border-radius:var(--r-field)}
