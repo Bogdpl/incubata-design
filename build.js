@@ -24,6 +24,11 @@ function glBuild(h, P) {
   // Сохраняем широкую область «Потока», отключаем растягивание и волну всей страницы.
   h = h.replace('stWide(t==="stamp",s!=="stamp")', 'stWide(t==="stamp",false)');
   h = h.replace('REDUCED.matches ? 0 : 1100', '0');
+  // Краткие подписи полей в тестовом интерфейсе.
+  h = h.replace('for="first">Первая проба</label>', 'for="first">Наименование пробы</label>');
+  h = h.replace(' placeholder="FP-1856 или вставьте список"', '');
+  h = h.replace('<span class="n">#</span><span>Проба</span>', '<span class="n" aria-hidden="true"></span><span>Наименование</span>');
+  h = h.replace('placeholder="Код пробы" aria-label="Код пробы ', 'placeholder="Наименование" aria-label="Наименование пробы ');
   const b = h.lastIndexOf("</body>");
   must(b > 0, "</body>");
   must(!P.js.includes("</script") && !P.css.includes("</style"), "чистый код дизайна");

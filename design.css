@@ -184,19 +184,24 @@ html .entry>div:first-child{min-width:0;container-type:inline-size}
 @media(max-width:360px){html .top .ig-cube{width:30px}html .top .brand-wm{height:15px}html .top .brand-desc{font-size:6px}html .app .top .ig-pair>.icon-btn{width:37px}}
 /* Заголовок реагирует только на наведение на буквы. */
 html .th .title{letter-spacing:-.036em;line-height:1.02}
-html #panel-mbch .th{isolation:isolate;margin:32px 0 38px;min-height:clamp(154px,15vw,209px)}
-html #panel-mbch .th .title{max-width:65%;font-size:clamp(48px,6.2vw,86px);font-weight:600}
+html #panel-mbch .th{isolation:isolate;margin:24px 0 34px;min-height:clamp(144px,14vw,194px)}
+html #panel-mbch .th .title{max-width:65%;font-size:clamp(46px,5.6vw,76px);font-weight:600}
+/* Свет движется внутри глифов. Как у селектора, угол и центр блика зависят от курсора. */
 html #panel-mbch .th .acc{
- width:fit-content;padding:0 .045em .06em 0;letter-spacing:-.038em;font-weight:680;
- background:linear-gradient(121deg,#633dcf 8%,#8763f5 32%,#8d77f1 42%,#b5a8ff 48%,#8053e8 57%,#6a46d6 70%,#a693ff 95%) 45% center/230% 100%;
- background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:.95px #ffffffd0;
- filter:drop-shadow(0 1px 0 #654bc745) drop-shadow(0 5px 9px #8a64ef30)}
-html #panel-mbch .th-art{display:block;position:absolute;top:50%;right:1%;width:clamp(260px,31vw,412px);height:auto;max-width:43%;transform:translateY(-50%);filter:drop-shadow(0 8px 10px #6338c81a);opacity:1;z-index:-1}
+ --beam-x:26%;width:fit-content;padding:0 .04em .04em 0;letter-spacing:-.036em;font-weight:650;
+ color:#7357dd;background:linear-gradient(var(--ig-tilt,124deg),transparent 31%,#c2eaff44 42%,#ffffff90 47%,#efdfff77 50%,transparent 60%) var(--ig-beam,90%) center/180% 100% no-repeat,
+ radial-gradient(ellipse 42% 100% at var(--beam-x) 15%,#f3edff7a,transparent 95%),
+ linear-gradient(144deg,#8d7bef 6%,#7255dc 40%,#6045cc 78%,#9989f9 100%);
+ background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+ -webkit-text-stroke:0;text-shadow:none;filter:none;border:0;box-shadow:none
+}
+@media(forced-colors:active){html #panel-mbch .th .acc{-webkit-text-fill-color:currentColor}}
+html #panel-mbch .th-art{display:block;position:absolute;top:50%;right:2%;width:clamp(245px,26vw,334px);height:auto;max-width:39%;transform:translateY(-50%);filter:drop-shadow(0 6px 6px #64559112);opacity:1;z-index:-1}
 @media(max-width:700px){
- html #panel-mbch .th{margin:22px 0 24px;min-height:clamp(112px,28vw,172px)}
- html #panel-mbch .th .title{font-size:clamp(28px,8.55vw,56px);max-width:67%;line-height:1.12}
- html #panel-mbch .th .acc{font-size:1.27em}
- html #panel-mbch .th-art{width:40%;max-width:40%;right:-2%;top:57%}
+ html #panel-mbch .th{margin:18px 0 20px;min-height:clamp(104px,27vw,162px)}
+ html #panel-mbch .th .title{font-size:clamp(26px,8.35vw,56px);max-width:67%;line-height:1.12}
+ html #panel-mbch .th .acc{font-size:1.22em}
+ html #panel-mbch .th-art{width:39%;max-width:39%;right:-2%;top:52%}
 }
 @media(prefers-reduced-motion:reduce){.ig-lens,.ig-optic:before,.ig-optic:after{transition:none!important}}
 @media print{.ig-lens{display:none!important}}
@@ -220,12 +225,9 @@ html .top .ig-pair #helpBtn .ico{width:21px;height:21px}
 html .top .ig-pair #catBtn svg{width:32px;height:32px}
 html .top .seg[role=tablist] .tab-ico{width:20px;height:20px}
 html .app .ico,html .ico use,html .r-tog .tick svg{stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
-.ig-sign{filter:drop-shadow(0 3px 4px #563aaa2e)}
 html .ig-cube{--ig-line:1.15px}
 html #panel-mbch .th-art{pointer-events:none}
 html #panel-mbch .th-art>g{pointer-events:visiblePainted}
-html #panel-mbch .th .acc{transition:background-position .6s cubic-bezier(.2,.7,.2,1);-webkit-text-stroke:.5px #ffffff90}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){html #panel-mbch .th .acc:hover{background-position:78% 50%}}
 
 /* Варианты выбора — матовые элементы с явным состоянием. */
 html .r-tog .tick .box{width:19px;height:19px;border-radius:6px;border:0;background:#f4f3fa;box-shadow:inset 0 0 0 1px #cfcdda;transition:background-color .16s,box-shadow .16s}
@@ -255,3 +257,63 @@ html body button.btn.t-sheet:before,html body button.btn.t-sheet:after,html body
   html body .app :is(#totals,.dock,#tPlan) button.btn.t-sheet:hover,html body button.btn[data-sheet]:hover{background:#6344cd;box-shadow:0 3px 7px #44308726}
 }
 html body .app :is(#totals,.dock,#tPlan) button.btn.t-sheet:active,html body button.btn[data-sheet]:active{background:#573abb;box-shadow:none;scale:1}
+
+/* В карточке и в списке одна терминология. Скрываем только визуальный порядковый номер. */
+html #panel-mbch .entry-wrap{border-radius:24px;padding:19px 20px 18px}
+html #panel-mbch .entry .label{font-weight:520;font-size:13px;color:#68667c;margin:0 0 7px 2px}
+html #panel-mbch .entry .f{font-size:16px;min-height:46px;height:46px;font-weight:520;background-color:#f6f6fa;border-radius:13px}
+html #panel-mbch .entry .f:focus{background-color:white}
+html #panel-mbch .entry .chips{height:44px;margin-top:10px;background:#f5f4fb;box-shadow:inset 0 0 0 1px #79749f14}
+html #panel-mbch .entry .chip{font-size:clamp(11px,3.8cqw,13px)}
+html #panel-mbch #listHead{margin-bottom:10px}
+html #panel-mbch :is(#listTitle,#totTitle){font-size:19px;font-weight:610;letter-spacing:-.03em}
+html #panel-mbch #empty{padding:24px 12px;border:0;border-top:1px solid #6256931a;border-radius:0;color:#767489;background:none}
+html #panel-mbch #empty b{font-size:14px;font-weight:450}
+html #panel-mbch #thead .n,html #panel-mbch #rows .r-num{display:none}
+html #panel-mbch #rows .row .f{font-weight:480;font-size:14px;border-radius:11px}
+html #panel-mbch #rows .row .r-code{font-weight:580}
+@container list (min-width:780px){
+ html #panel-mbch :is(#thead,#rows .row){grid-template-columns:minmax(139px,1.3fr) minmax(116px,1fr) 114px 88px 43px 48px 55px 58px 30px;column-gap:6px}
+ html #panel-mbch #thead{font-size:12px;line-height:1.2;color:#69677d;font-weight:540}
+ html #panel-mbch #thead span:nth-child(n+6){text-align:center}
+ html #panel-mbch #rows .row .r-tog .tick{justify-self:center}
+ html #panel-mbch #rows .row .r-wash{grid-column:1 / -2}
+ html #panel-mbch #rows .row .f{min-height:38px;height:38px}
+ html #panel-mbch #rows .row{padding-block:8px}
+}
+@container list (max-width:779.98px){
+ html #panel-mbch #rows .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"code code del" "fmt cat cat" "tog tog tog" "wash wash wash"}
+}
+html #panel-mbch .totals{padding:18px;border-radius:24px}
+html #panel-mbch .t-head{gap:7px;align-items:center}
+html #panel-mbch .t-head .btn.t-sheet{font-size:13px;gap:5px;padding-inline:11px}
+html #panel-mbch #totals .t-list{padding:0 4px;background:none;border-radius:0}
+html #panel-mbch #totals .t-row{grid-template-columns:19px minmax(0,1fr) auto;gap:9px;padding:8px 0;border-color:#716d9117}
+html #panel-mbch .t-group h3{margin:0 2px 3px;color:#69677e;font-size:13px;font-weight:550}
+html #panel-mbch #totals .t-name{font-size:14px;line-height:1.3;font-weight:470}
+html #panel-mbch #totals .t-val{font-size:15px;font-weight:580;font-variant-numeric:tabular-nums}
+html #panel-mbch #totals :is(.t-name,.t-val) small{font-size:12px;color:#716e85}
+html #totals .t-row .ico,html .sh-row>.ico,html .sh-date>.ico,html .t-cmt>summary .ico,html .t-time .ico,html #totals .t-head .ico{width:17px;height:17px;flex-shrink:0;stroke-width:1.55}
+html #totals .t-row .ico,html .sh-row>.ico{color:#73699d}
+html #totals #tCmt{border-radius:14px;background:#f6f5fb;box-shadow:none}
+html #totals #tCmt summary{font-size:13.5px;font-weight:520;padding:11px 12px;gap:8px;border-radius:14px;transition:background .18s}
+html #totals #tCmt summary .chev{width:14px;height:14px}
+html #totals #tCmt summary:hover{background:#eeebfa}
+html #totals #tCmt .t-time .ico{width:15px;height:15px}
+html #totals #tCmt[open] .t-time,html #totals #tCmt textarea{background:white}
+@media(max-width:700px){
+ html #panel-mbch .entry-wrap{padding:16px 15px}
+ html #panel-mbch .entry{gap:14px}
+ html #panel-mbch .entry .chips{height:44px}
+ html #panel-mbch .entry .chip{font-size:clamp(10px,3.7cqw,13px)}
+ html #panel-mbch .totals{padding:16px}
+ html #panel-mbch #rows .row .f{font-size:16px}
+}
+html #panel-mbch .th .title{letter-spacing:-.025em}
+html #panel-mbch .entry .chips{margin-inline:0}
+html #panel-mbch .totals,html #panel-mbch #totBody{gap:14px}
+@media(min-width:1040px){
+ html #panel-mbch .totals{padding-top:0}
+ html #panel-mbch .totals>.t-head{margin:0 -18px;padding:18px 18px 4px}
+}
+@media(max-width:360px){html #panel-mbch .entry .chips{margin-inline:-4px}}

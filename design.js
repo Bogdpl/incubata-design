@@ -36,43 +36,21 @@
     cat.before(helpers);
     helpers.append(cat, help);
   }
-  // Сохраняем фирменное начертание. Внутри прозрачной плитки — буква i.
+  // Исходные контуры фирменной чашки остаются и на заставке, и в шапке.
   const mark = $('#brand .brand-mark');
   if (mark) {
     const cube = make('ig-cube ig-optic');
     mark.before(cube);
     cube.append(mark);
-    const defs = $('defs', mark);
-    defs.insertAdjacentHTML(
-      'beforeend',
-      `
-      <linearGradient id="ig-stem" x1="0" x2=".95" y1=".1" y2=".88">
-        <stop stop-color="#bfadff"/><stop offset=".46" stop-color="#8054f5"/>
-        <stop offset=".78" stop-color="#5833cf"/><stop offset="1" stop-color="#9289ff"/>
-      </linearGradient>
-      <radialGradient id="ig-dot" cx=".28" cy=".2" r=".92">
-        <stop stop-color="#e0e9ff"/><stop offset=".47" stop-color="#9a87fa"/>
-        <stop offset=".82" stop-color="#6540dc"/><stop offset="1" stop-color="#b39bff"/>
-      </radialGradient>`,
-    );
-    const monogram = `<g class="ig-sign">
-      <path d="M37 57c5-9 17-15 25-13 9 2 11 9 8 18l-7 19c-1 4 2 5 5 4l12-6c3-1 6 2 4 5-6 10-17 16-28 15-12-1-18-9-14-20l7-19c1-3-1-4-4-2l-4 3c-3 2-6-1-4-4Z" fill="url(#ig-stem)"/>
-      <path d="M44 86c-1-6 8-24 8-27" fill="none" stroke="#fff" stroke-opacity=".53" stroke-linecap="round" stroke-width="2.1"/>
-      <circle cx="69" cy="27.8" r="13.4" fill="url(#ig-dot)"/>
-      <path d="M59 27a10 10 0 0 1 9-9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-    </g>`;
-    mark.replaceChildren(defs);
-    mark.insertAdjacentHTML('beforeend', monogram);
-    const intro = $('.intro-mark');
-    if (intro) {
-      intro.replaceChildren();
-      intro.insertAdjacentHTML(
-        'beforeend',
-        '<rect x="1" y="1" width="118" height="118" rx="29" fill="#faf9ff" stroke="#fff" stroke-width="2"/>' +
-          monogram,
-      );
+    $$(':scope > rect', mark).forEach((n) => n.remove());
+    for (const id of ['br', 'in']) {
+      const tint = (key, colors) =>
+        $$('#' + id + key + ' stop').forEach((stop, i) => stop.setAttribute('stop-color', colors[i]));
+      tint('A', ['#ede6ff', '#c4b1fb', '#a590ef']);
+      tint('C', ['#7663b3', '#4a397c', '#362761']);
     }
   }
+
   // Направление движения управляет и цветом на кромке, и углом блика.
   function light(node, t, y, level, dir = 0) {
     const style = node.style;
@@ -501,235 +479,110 @@
   document.addEventListener('pointerleave', clear);
   window.addEventListener('blur', clear);
 
-  // Сохраняем исходную иллюстрацию. Новые слои повторяют контуры её эллипсов.
-  const hero = $('#panel-mbch .th'),
-    art = $('.th-art', hero);
+  // Декоративный блик ограничен буквами. Контур, масштаб и положение текста неизменны.
+  const letters = $('#panel-mbch .title .acc');
+  if (letters) {
+    const shift = spring(0.26, (t, velocity) => {
+      const x = clamp(t);
+      letters.style.setProperty('--beam-x', x * 100 + '%');
+      light(letters, x, 0.32, 0.5, clamp(velocity * 0.4, -1, 1));
+    });
+    const reset = () => shift.set(0.26, { immediate: motion.matches });
+    letters.addEventListener('pointermove', (e) => {
+      if (motion.matches) return;
+      const r = letters.getBoundingClientRect();
+      shift.set(clamp((e.clientX - r.left) / r.width));
+    });
+    letters.addEventListener('pointerleave', reset);
+    letters.addEventListener('pointercancel', reset);
+  }
+
+  // Три исходные чашки. Один полупрозрачный бортик и сатиновая цветная плоскость.
+  const art = $('#panel-mbch .th-art');
   if (art) {
     const defs = $('defs', art);
-    function gradient(id, colors, extra = {}) {
-      const gr = svgEl('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 0, ...extra });
-      for (const [offset, color, alpha = 1] of colors)
-        gr.append(svgEl('stop', { offset, 'stop-color': color, 'stop-opacity': alpha }));
-      defs.append(gr);
-      return gr;
+    defs.replaceChildren();
+    function tone(id, colors, diagonal = false) {
+      const gradient = svgEl('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: diagonal ? 1 : 0 });
+      colors.forEach((color, i) =>
+        gradient.append(svgEl('stop', { offset: i / (colors.length - 1), 'stop-color': color })),
+      );
+      defs.append(gradient);
+      return 'url(#' + id + ')';
     }
-    gradient(
-      'ig-rim',
+    const edge = tone('ig-side', ['#c2c3dc', '#f3f4fd', '#d5d7ed', '#cccee6', '#eeeef8', '#b9bdd9']);
+    const rim = tone('ig-rim', ['#fdfdff', '#eceefb'], true);
+    const colors = [
+      ['#e3effd', '#c2daf9', '#aac9ee', '#779ace'],
+      ['#ede7ff', '#d6c9fb', '#bdabef', '#8970d1'],
+      ['#fbeaf3', '#f5d6e5', '#e9bed9', '#ca89b0'],
+    ];
+    // Небольшие плоские пятна разных размеров напоминают точки на логотипе.
+    const dots = [
       [
-        [0, '#9385ea'],
-        [0.11, '#ccf9ff'],
-        [0.22, '#fff'],
-        [0.48, '#ede7ff'],
-        [0.71, '#ffaacf'],
-        [0.76, '#fff8e0'],
-        [0.88, '#a8caff'],
-        [1, '#a797f2'],
+        [-0.53, -0.23, 4],
+        [-0.34, -0.4, 2],
+        [0.02, 0.16, 6],
+        [0.51, -0.14, 3],
+        [0.39, 0.14, 2],
       ],
-      { y2: 0.3 },
-    );
-    gradient('ig-wall', [
-      [0, '#a899e7'],
-      [0.024, '#fff'],
-      [0.072, '#d8d1ff'],
-      [0.16, '#9886e1'],
-      [0.19, '#c7e9ff'],
-      [0.27, '#fff'],
-      [0.43, '#c6b7ff'],
-      [0.64, '#ac89fa'],
-      [0.8, '#d2c6ff'],
-      [0.87, '#fff'],
-      [0.95, '#d1c5ff'],
-      [1, '#9284e3'],
-    ]);
-    gradient(
-      'ig-top',
       [
-        [0, '#e1ddff'],
-        [0.25, '#ffffff'],
-        [0.58, '#edeaff'],
-        [0.91, '#b3a5f2'],
-        [1, '#fff'],
+        [-0.64, 0.08, 4],
+        [-0.34, -0.32, 7],
+        [-0.21, -0.1, 2.4],
+        [-0.1, 0.4, 3.8],
+        [0.22, -0.43, 3],
+        [0.4, 0.07, 6],
+        [0.59, 0.23, 2.7],
       ],
-      { y2: 1 },
-    );
-    const sweep = gradient(
-      'ig-ray',
       [
-        [0, '#fff', 0],
-        [0.25, '#fff', 0],
-        [0.37, '#fffffe', 0.49],
-        [0.405, '#fff', 0.02],
-        [0.49, '#fff', 0.18],
-        [0.56, '#fff', 0],
-        [1, '#fff', 0],
+        [-0.5, 0.03, 5],
+        [-0.17, 0.36, 2.3],
+        [0.25, -0.2, 6],
+        [0.48, 0.13, 3],
+        [0.08, -0.42, 2],
       ],
-      { x1: 0, y1: 0, x2: 1, y2: 0.32 },
-    );
-
+    ];
     $$(':scope > g', art).forEach((dish, i) => {
       const [bottom, wall, top, inside] = dish.children;
-      const x = +top.getAttribute('cx'),
-        y = +top.getAttribute('cy'),
-        rx = +top.getAttribute('rx'),
-        ry = +top.getAttribute('ry');
-      const floor = +bottom.getAttribute('cy');
-      const ellipse = (cy, r, s, attrs) =>
-        svgEl('ellipse', { cx: x, cy, rx: r, ry: s, fill: 'none', ...attrs });
+      const attr = (name) => Number(inside.getAttribute(name));
+      const [x, y, w, h] = ['cx', 'cy', 'rx', 'ry'].map(attr);
       dish.setAttribute('opacity', '1');
-      for (const side of [bottom, wall]) side.setAttribute('fill', 'url(#ig-wall)');
-      bottom.setAttribute('stroke', '#ffffff');
-      bottom.before(
-        ellipse(floor + 6, rx * 0.97, ry, { fill: '#5940ba', opacity: '.19', style: 'filter:blur(7px)' }),
-      );
-      top.before(
-        svgEl('path', {
-          d: 'M' + (x - rx) + ' ' + (floor - 3) + ' a' + rx + ' ' + ry + ' 0 0 0 ' + 2 * rx + ' 0',
-          stroke: '#ffffff',
-          'stroke-width': 2,
-          opacity: 0.8,
-          fill: 'none',
-        }),
-      );
-      top.setAttribute('fill', 'url(#ig-top)');
-      top.setAttribute('stroke', 'url(#ig-rim)');
-      top.setAttribute('stroke-width', '2.3');
-      // Светлый внутренний слой и мягкие волны вместо контрастных точек.
-      // Все размеры берём из исходного контура для согласования перспективы.
-      const surface = svgEl('g', {
-        transform: 'translate(' + x + ' ' + y + ') scale(' + rx / 100 + ' ' + ry / 100 + ')',
-      });
-      const clipId = 'ig-pool-' + i;
-      const clip = svgEl('clipPath', { id: clipId });
-      clip.append(svgEl('ellipse', { cx: 0, cy: 3, rx: 90, ry: 84 }));
-      defs.append(clip);
-      const pool = svgEl('g', { 'clip-path': 'url(#' + clipId + ')' });
-      const hue = ['#b8e3ff', '#c6bdff', '#f2caff'][i];
-      const poolPaint = gradient(
-        'ig-water-' + i,
-        [
-          [0, '#e1dcff'],
-          [0.38, '#f5f2ff'],
-          [0.69, hue],
-          [1, '#b4a1f7'],
-        ],
-        { x1: 0.25, y1: 0, x2: 0.68, y2: 1 },
-      );
-      const wave = gradient(
-        'ig-tide-' + i,
-        [
-          [0, '#ac91ff', 0.65],
-          [0.42, '#e0e9ff', 0.49],
-          [0.68, '#b3a5ff', 0.68],
-          [1, '#f8efff', 0.94],
-        ],
-        { x1: 0.18, y1: 0, x2: 0.86, y2: 0.66 },
-      );
-      pool.append(
-        svgEl('rect', { x: -100, y: -100, width: 200, height: 200, fill: 'url(#' + poolPaint.id + ')' }),
-      );
-      const curves = [
-        'M-105 27 Q-48 59 3 6 T105 -21',
-        'M-105 -23 C-36 -76 -2 79 105 -24',
-        'M-105 1 C-35 74 9 -67 105 13',
-      ];
-      pool.append(
-        svgEl('path', {
-          d: curves[i] + ' V110 H-105Z',
-          fill: 'url(#' + wave.id + ')',
-          stroke: '#fff',
-          'stroke-width': 1.4,
-          'stroke-opacity': 0.78,
-        }),
-      );
-      pool.append(
-        svgEl('path', {
-          d: 'M-98 45 Q-38 80 22 35 T100 31 V100H-98Z',
-          fill: '#bca5fa',
-          'fill-opacity': 0.38,
-          stroke: '#fff',
-          'stroke-opacity': 0.53,
-          'stroke-width': 1.7,
-        }),
-      );
-      const drops = [
-        [
-          [28, 8, 11],
-          [45, -21, 4],
-          [-39, 18, 6],
-        ],
-        [
-          [-30, -2, 14],
-          [-9, -28, 5],
-          [42, 18, 8],
-          [30, 35, 3.8],
-        ],
-        [
-          [-31, 15, 7],
-          [20, -10, 13],
-          [39, 17, 5],
-        ],
-      ][i];
-      if (!$('#ig-pearl', defs)) {
-        const pearl = svgEl('radialGradient', { id: 'ig-pearl', cx: '.35', cy: '.27', r: '.8' });
-        for (const [offset, color] of [
-          [0, '#ffffff'],
-          [0.35, '#f2edff'],
-          [0.74, '#b296f2'],
-          [0.92, '#8e7ae6'],
-          [1, '#e3faff'],
-        ])
-          pearl.append(svgEl('stop', { offset, 'stop-color': color }));
-        defs.append(pearl);
-      }
-      for (const [cx, cy, r] of drops) {
-        pool.append(
+      bottom.setAttribute('fill', edge);
+      wall.setAttribute('fill', edge);
+      top.setAttribute('fill', rim);
+      top.setAttribute('stroke', '#c6c8e1');
+      top.setAttribute('stroke-width', '1.1');
+      inside.setAttribute('fill', tone('ig-fill-' + i, colors[i].slice(0, 3), true));
+      inside.setAttribute('stroke', '#fff');
+      inside.setAttribute('stroke-width', '1.3');
+      while (inside.nextSibling) inside.nextSibling.remove();
+      for (const [u, v, r] of dots[i]) {
+        dish.append(
           svgEl('ellipse', {
-            cx,
-            cy: cy + 4,
-            rx: r * 1.1,
-            ry: r * 1.34,
-            fill: '#7162cb',
-            'fill-opacity': 0.19,
-            style: 'filter:blur(2px)',
-          }),
-          svgEl('ellipse', {
-            cx,
-            cy,
+            cx: x + u * w,
+            cy: y + v * h,
             rx: r,
-            ry: r * 1.39,
-            fill: 'url(#ig-pearl)',
-            stroke: '#fff',
-            'stroke-opacity': 0.94,
-            'stroke-width': 0.85,
-          }),
-          svgEl('ellipse', {
-            cx: cx - 0.26 * r,
-            cy: cy - 0.72 * r,
-            rx: r * 0.29,
-            ry: r * 0.22,
-            fill: '#fff',
+            ry: r * 0.57,
+            fill: colors[i][3],
+            opacity: r > 4 ? 0.86 : 0.68,
           }),
         );
       }
-      surface.append(
-        pool,
-        svgEl('ellipse', {
-          cx: 0,
-          cy: 3,
-          rx: 90,
-          ry: 84,
-          stroke: '#fff',
-          'stroke-width': 2,
-          fill: 'none',
-          opacity: 0.8,
-        }),
-      );
-      inside.replaceWith(surface);
-      while (surface.nextSibling) surface.nextSibling.remove();
-      const ray = sweep.cloneNode(true);
-      ray.id = 'ig-reflection-' + i;
+      const ray = svgEl('linearGradient', { id: 'ig-reflection-' + i, x1: 0, y1: 0, x2: 1, y2: 0.32 });
+      for (const [offset, alpha] of [
+        [0, 0],
+        [0.23, 0],
+        [0.45, 0.24],
+        [0.63, 0],
+        [1, 0],
+      ])
+        ray.append(svgEl('stop', { offset, 'stop-color': 'white', 'stop-opacity': alpha }));
       defs.append(ray);
-      // Отражение привязано к этой чашке, а не к области всего заголовка.
+      const veil = inside.cloneNode(false);
+      veil.setAttribute('fill', 'url(#' + ray.id + ')');
+      veil.removeAttribute('stroke');
+      dish.append(veil);
       const gleam = spring(0.5, (t) =>
         ray.setAttribute('gradientTransform', 'translate(' + (t - 0.5) * 0.8 + ' 0)'),
       );
@@ -739,22 +592,52 @@
         gleam.set(clamp((e.clientX - rect.left) / rect.width));
       });
       dish.addEventListener('pointerleave', () => gleam.set(0.5));
-      dish.append(
-        ellipse(y, rx - 2, ry - 1.6, { stroke: '#fff', 'stroke-width': '2.6', opacity: 0.87 }),
-        ellipse(y + 1, rx - 7, ry - 4, { stroke: 'url(#ig-rim)', 'stroke-width': '2.3' }),
-        ellipse(y - 1, rx - 1, ry - 1, { fill: 'url(#' + ray.id + ')' }),
-        ellipse(y + ry * 0.03, rx - 1, ry - 1, {
-          stroke: '#fff',
-          'stroke-width': 2.8,
-          'stroke-linecap': 'round',
-          'stroke-dasharray': '28 46 12 86 83 92 42 160',
-          opacity: 0.89,
-        }),
-      );
     });
+  }
+
+  // Отдельный символ вкладки позволяет использовать в сводке пиктограмму пробирки.
+  const tabTube = $('.top .seg use[href="#i-tube"]');
+  if (tabTube) {
+    const tabGlyph = svgEl('symbol', { id: 'i-dilution', viewBox: '0 0 24 24' });
+    $('#i-tube').after(tabGlyph);
+    tabTube.setAttribute('href', '#i-dilution');
+  }
+  const note = $('#tCmt summary use');
+  if (note) {
+    $('#i-paste').after(svgEl('symbol', { id: 'i-note', viewBox: '0 0 24 24' }));
+    note.setAttribute('href', '#i-note');
   }
   // Пиктограммы в одной сетке 24 × 24, без второй заливки.
   const paths = {
+    note: 'M8 3.75h8q5 0 5 5v4.75q0 5-5 5h-5.8l-4.9 3v-4Q3 16.4 3 13.5V8.75q0-5 5-5ZM7.75 9h8.5m-8.5 4H13',
+    flask:
+      'M8.8 3h6.4m-5.6.1v6.2L4.1 18a2 2 0 0 0 1.7 3h12.4a2 2 0 0 0 1.7-3l-5.5-8.7V3.1M7.2 13.2c3.4-1.6 6.1 1.9 9.6.4',
+    tube: 'M11.5 3 21 9.3M13 4.1 4.1 15.4a3.6 3.6 0 0 0 5.8 4.3L19.3 8M9 9.1l6.3 3.7',
+    jar: 'M6 4.5q0-1.5 1.5-1.5h9Q18 3 18 4.5V7H6ZM7 7c0 3-2 2-2 5v6q0 3 3 3h8q3 0 3-3v-6c0-3-2-2-2-5M9 14h6',
+    jarred:
+      'M5 5q0-1.5 1.5-1.5h11Q19 3.5 19 5v2H5ZM6.5 7v2Q5 10 5 12v5.5Q5 21 8.5 21h7q3.5 0 3.5-3.5V12q0-2-1.5-3V7M5 13h14',
+    bottle: 'M9 3h6v4H9ZM9 7v2c0 1-3.5 1-3.5 5v4q0 3 3 3h7q3 0 3-3v-4c0-4-3.5-4-3.5-5V7M9 15h6',
+    bottle100: 'M9 3h6v4H9ZM9 7v2c0 1-3.5 1-3.5 5v4q0 3 3 3h7q3 0 3-3v-4c0-4-3.5-4-3.5-5V7M6 14h4m-4 3.5h2.5',
+    grinder: 'M3 9h18c0 6-4 9-6 9.5V21H9v-2.5C7 18 3 15 3 9Zm9 0 4-5.5q1.5-1.8 3-.3Q20.5 5 18 6.6L15 9',
+    scissors:
+      'M8.5 6.7a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm0 10.6a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 8.5 21 19M8 15.5 21 5',
+    spoon:
+      'M12.5 8.5c.3-2.2 3.4-5.6 6-5.6 2 0 3 1.6 2.5 3.7-.7 3-4.3 5.7-6.7 4.9l-8.1 9.1a1.8 1.8 0 0 1-2.6-2.5l9.1-8.2Z',
+    rack: 'M2.5 8.5h19M3 20h18M4 9v11M20 9v11M8 4v11m8-11v11M6.5 4h3m5 0h3',
+    filter:
+      'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM8 9h.2M12 9h.2M16 9h.2M8 15h.2M12 15h.2M16 15h.2M10 12h.2M14 12h.2',
+    frit: 'M4 6q0-2 2-2h12q2 0 2 2v3l-6 6v5l-4 1v-6L4 9ZM4 9h16',
+    funnel: 'M4 4h16q2 0 .7 1.8L14 14v5l-4 2v-7L3.3 5.8Q2 4 4 4Z',
+    manifold: 'M3 14h18M5 14V8m7 6V8m7 6V8M3 5h4v3H3Zm7 0h4v3h-4Zm7 0h4v3h-4ZM8 14l-2 6m10-6 2 6',
+    hose: 'M4 5h11a5 5 0 0 1 0 10H9a3 3 0 1 1 0-6h5a1 1 0 1 1 0 2h-4M7 19h8a9 9 0 0 0 6-2.5M4 3v4M7 17v4',
+    tweezers: 'M3 16 17.3 3.8q1.6-1.4 3 0t0 3L8 21m2-8L4 18',
+    drop: 'M12 2.8C10.8 4.5 5.3 10.5 5.3 14.4a6.7 6.7 0 0 0 13.4 0C18.7 10.5 13.2 4.5 12 2.8ZM8.7 14.5q.1 2.5 2.6 3.2',
+    spray: 'M6 4h9v3l-4 2v3H7V8H5V5q0-1 1-1ZM7 12l-2 6q-1 3 2 3h5q3 0 2-3l-3-6M18 5.5h3m-3 3 2 1',
+    pipette: 'M11 7.5 16.5 13m-4-4L18 3.5a2 2 0 0 1 2.8 2.8l-6 5.2M12 9l-7.4 7.5L4 20l3.6-.6L15 12m-11 8-1 1',
+    bag: 'M4.5 4h15l-.8 5 .8 10q0 2-2 2h-11q-2 0-2-2l.8-10ZM5 8h14m-9 5h4',
+    cal: 'M8 3v4m8-4v4M6.5 5h11Q21 5 21 8.5v9q0 3.5-3.5 3.5h-11Q3 21 3 17.5v-9Q3 5 6.5 5ZM3 10h18m-13 5h2',
+    alert: 'M10 4.6q2-3.5 4 0l7.5 13Q23 21 19 21H5q-4 0-2.5-3.4ZM12 9v5m0 3v.1',
+    paste: 'M8 5H6Q4 5 4 7v11q0 3 3 3h10q3 0 3-3V7q0-2-2-2h-2M10 3h4q2 0 2 2v2H8V5q0-2 2-2ZM8 12h8m-8 4h5',
     plus: 'M5 12h14M12 5v14',
     minus: 'M5 12h14',
     x: 'M6 6l12 12M6 18 18 6',
@@ -764,7 +647,7 @@
     dish: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM6.1 11A6 6 0 0 1 11 6.1M15.5 10a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 1 1 2.4 0ZM11 15a1 1 0 1 1-2 0 1 1 0 1 1 2 0Zm4.8.8h.1',
     layers:
       'M5.5 3.5h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Zm10.2 0h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1-2 2h-2.8a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2ZM5.5 13.7h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2v-2.8a2 2 0 0 1 2-2Zm10.2 0h2.8a2 2 0 0 1 2 2v2.8a2 2 0 0 1-2 2h-2.8a2 2 0 0 1-2-2v-2.8a2 2 0 0 1 2-2Z',
-    tube: 'M12 2.5S5 10.1 5 14a7 7 0 1 0 14 0c0-3.9-7-11.5-7-11.5ZM8.5 14.3a3.7 3.7 0 0 0 3.3 3.4',
+    dilution: 'M12 2.5S5 10.1 5 14a7 7 0 1 0 14 0c0-3.9-7-11.5-7-11.5ZM8.5 14.3a3.7 3.7 0 0 0 3.3 3.4',
     micro: 'M3.5 17.5 10 11l4 4 6.5-8M14 7h6.5v6.5',
     swap: 'M4 8h16l-4.5-4.5M20 16H4l4.5 4.5',
     flow: 'M8 5.5Q8 3 10.5 3H17q3 0 3 3v9q0 2.5-2.5 2.5h-7Q8 17.5 8 15ZM4 7.5V17q0 4 4 4h7M11.5 8h5m-5 4H15',
