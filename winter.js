@@ -1,10 +1,114 @@
-// The snow and the character use one local clock. A hidden footer never advances it.
+// One animation frame for the viewport and the visible footer.
 (() => {
   'use strict';
   const root = document.documentElement;
   const host = document.querySelector('.ny-gifts');
   if (!root.classList.contains('ny') || !host) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // Bake each silhouette once. The full-screen pass only moves small sprites.
+  function snowSprite(kind) {
+    const sprite=document.createElement('canvas');
+    sprite.width=sprite.height=64;
+    const c=sprite.getContext('2d');
+    c.translate(32,32);
+    if(kind<2) {
+      // Soft distant powder and white tufts with a cool, off-centre shadow.
+      const puff=c.createRadialGradient(0,0,1,0,0,31);
+      puff.addColorStop(0,kind?'#b0c7ea':'#aec7f7');
+      puff.addColorStop(.38,kind?'#b2caed':'#b2c7eecc');
+      puff.addColorStop(.61,kind?'#a1bbe7bb':'#abc1eb70');
+      puff.addColorStop(1,'#879dd200');
+      c.fillStyle=puff;c.fillRect(-32,-32,64,64);
+      if(kind===1){
+        c.beginPath();
+        c.arc(-6,-9,12,0,2*Math.PI);
+        c.arc(6,-6,9,0,2*Math.PI);
+        c.fillStyle='#f9fdff';c.fill();
+      }
+    } else {
+      c.lineCap=c.lineJoin='round';
+      c.beginPath();
+      for(let i=0;i<6;i++) {
+        c.moveTo(0,0);c.lineTo(0,-27);
+        if(kind===2) {
+          c.moveTo(-7,-19);c.lineTo(0,-12);c.lineTo(7,-19);
+          c.moveTo(0,-8);c.lineTo(7,-4);
+        } else {
+          c.moveTo(-6,-20);c.lineTo(0,-15);c.lineTo(6,-20);
+          c.moveTo(-5,-12);c.lineTo(0,-8);c.lineTo(5,-12);
+        }
+        c.rotate(Math.PI/3);
+      }
+      c.lineWidth=5.1;c.strokeStyle=kind===2?'#93a9d8':'#8faedd';c.stroke();
+      c.lineWidth=1.5;c.strokeStyle='#ffffffad';c.stroke();
+    }
+    return sprite;
+  }
+  function snowfall(canvas) {
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return ()=>{};
+    const sprites=[0,1,2,3].map(snowSprite);
+    const flakes=[];
+    let w=0,h=0,ratio=1,time=0;
+    const random=(a,b)=>a+(b-a)*Math.random();
+    function create(i) {
+      // Stagger the layers so a small screen also gets all four shapes.
+      const k=i%12,kind=k===0?2:k===6?3:k<6?0:1;
+      const depth=kind>=2?random(.58,1):kind===0?random(.13,.5):random(.26,.82);
+      return {
+        sprite:sprites[kind],crystal:kind>=2,
+        x:random(0,w),y:random(0,h),depth,
+        size:kind>=2?random(16,24):kind===0?random(4,9):random(7,14),
+        intermittent:i%3===1||i%12===6,
+        alpha:kind>=2?random(.48,.79):random(.56,.88),
+        speed:random(19,31)+depth*59,
+        phase:random(0,Math.PI*2),frequency:random(.6,1.42),
+        angle:random(0,Math.PI),spin:random(-.65,.65)
+      };
+    }
+    function resize(){
+      const width=canvas.clientWidth,height=canvas.clientHeight;
+      if(!width||!height)return;
+      // Preserve trajectories on rotation and when the mobile toolbar moves.
+      for(const f of flakes){f.x*=width/w;f.y*=height/h}
+      w=width;h=height;
+      ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(3000000/(w*h)));
+      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      ctx.imageSmoothingQuality='medium';
+      const n=Math.min(210,Math.max(38,Math.round(20+w*h/11200)));
+      while(flakes.length<n)flakes.push(create(flakes.length));
+      flakes.length=n;
+    }
+    resize();
+    new ResizeObserver(resize).observe(canvas);
+    return dt=>{
+      if(!w||!h||nyHold())return;
+      dt=Math.min(.06,dt);
+      time+=dt;
+      const wind=12*Math.sin(time*.51)+19*Math.sin(time*.23+1.4);
+      const gust=Math.pow(Math.max(0,Math.sin(time*.74-.65)),3);
+      const strength=.9+.08*Math.cos(time*.47);
+      const flurry=.5+.5*Math.cos(time*.55);
+      ctx.clearRect(0,0,w,h);
+      for(const f of flakes){
+        f.phase+=dt*f.frequency;
+        f.y+=dt*f.speed*(1+.085*Math.cos(f.phase)+.13*gust);
+        f.x+=dt*((wind+32*gust)*f.depth+Math.sin(f.phase)*(6+18*f.depth));
+        if(f.y>h+14){f.y=-14;f.x=random(0,w)}
+        if(f.x>w+14)f.x=-14;
+        if(f.x< -14)f.x=w+14;
+        const size=f.size;
+        ctx.globalAlpha=f.alpha*strength*(.9+.1*Math.sin(f.phase*1.6))*(f.intermittent?flurry:1);
+        if(f.crystal){
+          f.angle+=f.spin*dt;
+          ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);
+          ctx.drawImage(f.sprite,-size/2,-size/2,size,size);ctx.restore();
+        }else ctx.drawImage(f.sprite,f.x-size/2,f.y-size/2,size,size);
+      }
+    };
+  }
+  const drawSnow=snowfall(document.getElementById("nySnow"));
   const part = (name, transform='') => '<use href="./art/boris.svg#'+name+'" transform="'+transform+'"/>';
   const items = (n, fn) => Array.from({length:n}, (_,i)=>fn(i)).join('');
   const eye = x => '<g transform="translate('+x+' 16.94)"><g class="wy-eye">'+
@@ -199,16 +303,20 @@
     }
   }
   function tick(now){
-    if(previous)elapsed+=(now-previous)/1000;
+    const dt=previous?(now-previous)/1000:0;
     previous=now;
-    if(elapsed>=filling+seconds){elapsed=0;filling=24}
-    render();
+    drawSnow(dt);
+    if(visible){
+      elapsed+=dt;
+      if(elapsed>=filling+seconds){elapsed=0;filling=24}
+      render();
+    }
     frame=requestAnimationFrame(tick);
   }
   function sync(){
     const off=root.classList.contains('ny-nosnow')||reduced.matches;
-    const active=visible&&!document.hidden&&!off;
-    win.classList.toggle('wy-paused',!active);
+    const active=!document.hidden&&!off;
+    win.classList.toggle('wy-paused',!visible||!active);
     if(off){elapsed=0;filling=6;render()}
     if(active&&!frame){previous=0;frame=requestAnimationFrame(tick)}
     if(!active&&frame){cancelAnimationFrame(frame);frame=0}

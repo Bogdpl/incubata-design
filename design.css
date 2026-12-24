@@ -14,7 +14,8 @@ html:root body{background:var(--bg);color:var(--text);font-family:var(--ic-face)
 :root .app>.top{min-height:84px;margin:0;padding:16px 0;isolation:isolate;position:relative;gap:12px}
 :root .app>.top:before{content:"";position:absolute;inset:0 calc((100% - 100vw)/2);background:#fcfcfd;border-bottom:1px solid var(--line);z-index:-1;pointer-events:none}
 :root body{overflow-x:clip}
-:root #nySnow{opacity:.12;filter:grayscale(1)}
+:root #nySnow{height:100dvh;pointer-events:none}
+@media(prefers-reduced-motion:reduce){:root #nySnow{display:none}}
 :root .top #tab-stamp{background:transparent;color:var(--text-2);box-shadow:none;border:0;border-radius:22px;font-size:14px;font-weight:650;gap:6px;min-height:40px}
 :root .top #tab-stamp:hover{background:#eeeef2;color:var(--text)}
 :root .top :is(#soundToggle,#helpBtn){color:var(--text-2);background:#f4f4f7;box-shadow:none;border:1px solid #e6e6ec}
