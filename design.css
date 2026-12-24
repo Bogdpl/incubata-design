@@ -14,7 +14,7 @@ html:root body{background:var(--bg);color:var(--text);font-family:var(--ic-face)
 :root .app>.top{min-height:84px;margin:0;padding:16px 0;isolation:isolate;position:relative;gap:12px}
 :root .app>.top:before{content:"";position:absolute;inset:0 calc((100% - 100vw)/2);background:#fcfcfd;border-bottom:1px solid var(--line);z-index:-1;pointer-events:none}
 :root body{overflow-x:clip}
-:root #nyGarland,:root #nySnow{opacity:.12;filter:grayscale(1)}
+:root #nySnow{opacity:.12;filter:grayscale(1)}
 :root .top #tab-stamp{background:transparent;color:var(--text-2);box-shadow:none;border:0;border-radius:22px;font-size:14px;font-weight:650;gap:6px;min-height:40px}
 :root .top #tab-stamp:hover{background:#eeeef2;color:var(--text)}
 :root .top :is(#soundToggle,#helpBtn){color:var(--text-2);background:#f4f4f7;box-shadow:none;border:1px solid #e6e6ec}
@@ -25,7 +25,7 @@ html:root body{background:var(--bg);color:var(--text);font-family:var(--ic-face)
 :root .app .surface{border:1px solid var(--line);box-shadow:var(--ic-sh);border-radius:var(--ic-radius);background:var(--surface)}
 :root .app h2{font-weight:740;letter-spacing:-.03em}
 :root .app .f{border:1px solid #d6d8e0;box-shadow:0 1px 3px #18334804 inset;border-radius:14px;font-weight:620;background:#fff;color:var(--text)}
-:root .app .f::placeholder{color:#858897;font-weight:500}
+:root .app .f::placeholder{color:#696c7c;opacity:1;font-weight:500}
 :root .app .f:focus{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
 :root .app .label{font-size:14px;font-weight:650;color:#535766;margin-bottom:9px}
 :root .app .hint{color:var(--text-2);font-size:13px;font-weight:500;line-height:1.55}
@@ -81,7 +81,7 @@ html:root body{background:var(--bg);color:var(--text);font-family:var(--ic-face)
 :root .app{--ic-radius:22px}
 :root body .app{padding-inline:16px}
 :root .app>.top{margin:0;padding:13px 0;gap:8px;min-height:67px;position:relative;isolation:auto;z-index:auto}
-:root .app .top .seg{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;gap:0;max-width:520px;z-index:51;background:#e8e9eef5;box-shadow:0 6px 26px #25263c24,inset 0 0 0 1px #fff;padding:5px;border-radius:28px;backdrop-filter:blur(15px)}
+:root .app .top .seg{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;gap:0;margin-inline:auto;max-width:520px;z-index:51;background:#e8e9eef5;box-shadow:0 6px 26px #25263c24,inset 0 0 0 1px #fff;padding:5px;border-radius:28px;backdrop-filter:blur(15px)}
 :root .app .top .seg button{min-width:0;flex:1;min-height:51px;padding:2px 0;font-size:clamp(9px,2.7vw,12px);letter-spacing:-.03em;gap:4px}
 :root .app .top .seg .tab-ico{width:20px;height:20px}
 :root .app .top .seg button[aria-selected=true]{color:var(--blue)}
@@ -112,7 +112,7 @@ html:root body{background:var(--bg);color:var(--text);font-family:var(--ic-face)
 @media screen{
 :root .app #panel-mbch .entry-wrap{z-index:auto}
 :root .app .top #tab-stamp{margin-right:auto;margin-left:-4px}
-:root .app .top .seg{margin-right:0}
+@media(min-width:981px){:root .app .top .seg{margin-right:0}}
 :root .app .top .seg button:not([aria-selected=true]):hover{background:#ffffff35}
 :root #panel-seed .flow{--surface:#f6f6f8;--field:#fff}
 :root #panel-seed .sf-full{background:#f2f2f6;color:#535664}
@@ -157,7 +157,7 @@ html:root body{background:var(--bg);color:var(--text);font-family:var(--ic-face)
  :root .app #panel-mbch .entry{gap:15px;grid-template-columns:minmax(0,1fr) 216px}
  :root .app .entry>div:first-child{grid-template-columns:minmax(0,1fr) 186px;column-gap:12px}
  :root .app .entry .chips .chip{font-size:11px}
- :root .app .entry #first{font-size:14px;padding-inline:9px}
+ :root .app .entry #first{font-size:16px;padding-inline:9px}
  :root .app .entry .counter .icon-btn{width:37px;height:37px;min-width:37px}
  :root .app .entry .counter{gap:4px}
 }
@@ -165,11 +165,11 @@ html:root body{background:var(--bg);color:var(--text);font-family:var(--ic-face)
  :root .app #panel-mbch .entry{grid-template-columns:minmax(0,1fr);gap:21px}
  :root .app #panel-mbch .entry-wrap{padding:20px}
  :root .app .entry>div:first-child{grid-template-columns:minmax(0,1fr)}
- :root .app .entry .chips{grid-column:1;grid-row:3;gap:6px;margin-top:12px}
+ :root .app .entry .chips{grid-column:1;grid-row:4;gap:6px;margin-top:12px}
  :root .app .entry .chips:before{display:none}
  :root .app .entry .chips .chip{min-height:36px;font-size:13px;border-radius:12px}
 }
-@media(max-width:360px){:root .app #panel-mbch .entry-wrap{padding:16px}:root .app .entry #first{font-size:15px}}
+@media(max-width:360px){:root .app #panel-mbch .entry-wrap{padding:16px}}
 @media(prefers-reduced-motion:reduce){:root .app #dilBeta #bOut{animation:none!important}}
 }
 @media screen{
@@ -275,4 +275,117 @@ html:root body{background:var(--bg);color:var(--text);font-family:var(--ic-face)
  @media(forced-colors:active){
   :root .ic-track>:is(button[aria-pressed=true],button[aria-selected=true],button.on),:root .ic-track>input:checked+label{outline:2px solid Highlight}
  }
+}
+
+/* Gloss and contact shadow. The moving optical layer supplies the dispersion. */
+@media screen and (forced-colors:none) {
+ :root .ic-track>.ic-lens {
+  background:linear-gradient(176deg,#fffffffa 4%,#fdfdffef 29%,#f2f4f9ec 57%,#d1d6e3ed 96%);
+  box-shadow:0 3px 7px #2c324532,0 1px 2px #43475f18,inset 0 0 0 1px #fff;
+ }
+ :root .ic-track.ic-held>.ic-lens {
+  box-shadow:0 6px 12px -2px #29304840,0 1px 2px #2e305529,inset 1px 0 2px #80eaffb5,inset -1px 0 2px #ffae9273;
+ }
+ :root .ic-track>.ic-lens:after {
+  box-shadow:inset 0 0 0 1.25px #fffffff5,inset 0 -3px 4px #f4f7ff6b;
+  background:radial-gradient(ellipse at 30% 2%,#fff9,transparent 58%);
+ }
+}
+
+@media screen {
+ :root .app #listHead{margin:8px 0 12px}
+ :root .app #empty:not([hidden]){
+  display:grid;grid-template-columns:104px auto;grid-template-rows:auto auto;
+  align-items:center;justify-content:center;text-align:left;gap:4px 20px;
+  padding:22px 18px;font-size:14px;color:var(--text-2)
+ }
+ :root .app #empty:before{grid-row:1/3;height:78px;margin:0}
+ :root .app #empty b{align-self:end;font-size:18px;margin:0}
+ :root .app #panel-mbch #totals:has(.t-empty){padding:18px 22px;gap:0}
+ :root .app #panel-mbch #totals:has(.t-empty) .t-head{margin:0;padding:0;position:static}
+ :root .app #totals:has(.t-empty) .t-head:after{content:"—";margin-left:auto;color:var(--text-2)}
+ :root .app #totals:has(.t-empty) #totBody{display:none}
+ :root .app #dilBeta #bOut:has(>.b-empty:only-child){display:none}
+ :root .app .shift-summary{display:flex;align-items:center;gap:16px;margin:0 0 20px;font-size:14px}
+ :root .app .shift-summary a{margin-left:auto;color:#5e538a;font-weight:700;text-decoration:none;padding:9px 0}
+ :root .app .shift-summary a:hover{text-decoration:underline}
+ #shiftMeter{flex:1;max-width:220px;min-width:28px;height:7px;accent-color:var(--blue);border:none;overflow:hidden;border-radius:8px;background:#e2e1eb}
+ #shiftMeter::-webkit-progress-bar{background:#e2e1eb}
+ #shiftMeter::-webkit-progress-value{background:var(--blue);border-radius:8px}
+ #shiftMeter::-moz-progress-bar{background:var(--blue)}
+ :root .app .sh-form .sh-head{grid-template-columns:minmax(215px,260px) 1fr;align-items:center;gap:6px 16px;padding:0}
+ :root .app .sh-head .hint{margin:0;font-size:13px}
+ :root .app .sh-form{gap:16px}
+ :root .app .sh-row{padding-block:8px}
+ :root .app #shOutH{scroll-margin:32px}
+ :root .app .gr-kind{color:#655b86;font-size:11px;font-weight:700;margin-top:3px;letter-spacing:.025em}
+ :root .app .gr-arrow{position:absolute;top:10px;right:10px;width:18px;height:18px;color:#68617b;transform:none}
+ :root .app .gr-card[aria-expanded=true] .gr-arrow{transform:rotate(90deg)}
+ :root .app .gr-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+ :root #stGate .st-gate-lock{background:#eae7f4;color:#605581;box-shadow:none}
+ :root #stGate .st-gate-lock .ico{stroke:currentColor}
+ :root #stGate .st-gate-cancel{color:#645a85}
+ :root #stGate:has(#stGateMsg:not(:empty)) .st-gate-lock{background:#ffedef;color:#bb3648}
+ :root #guide .gd-spot,:root #guide .gd-spot.act{animation:none;box-shadow:0 0 0 200vmax #16152294,0 0 0 2px #9285bd,0 0 22px 4px #8177ad35}
+}
+@media screen and (min-width:981px) and (max-width:1140px){
+ :root .app .top .seg button{padding-inline:10px;font-size:13px}
+}
+@media screen and (max-width:700px){
+ :root .app #panel-mbch #totals:has(.t-empty){display:none}
+ :root .app #empty:not([hidden]){grid-template-columns:70px minmax(0,auto);padding:16px;gap:2px 12px;font-size:13px}
+ :root .app #empty:before{height:60px}
+ :root .app #empty b{font-size:16px}
+ :root .app .shift-summary{gap:8px;font-size:13px;margin-bottom:12px}
+ :root .app .sh-form .sh-head{grid-template-columns:1fr}
+ :root .app .sh-head .hint{font-size:12px}
+ :root .app .sh-head .sh-date-t{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
+ :root .app .sh-head .sh-date-t b{font-size:15px}
+ :root .app .sh-head .sh-date-t small{font-size:12px}
+ :root .app .sh-list{padding-inline:12px}
+ :root .app .sh-row.has-del{gap:3px 6px}
+ :root .app .sh-row.has-del .sh-del{width:34px;height:36px}
+}
+
+/* Seasonal decoration only. The countdown keeps its existing schedule and text. */
+@media screen {
+ :root #cd .cd-t {
+  font-size:clamp(23px,3vw,32px);font-weight:730;font-variant-numeric:tabular-nums;
+  background:linear-gradient(140deg,#8578aa,#584d82);color:transparent;
+  -webkit-background-clip:text;background-clip:text;letter-spacing:-.02em
+ }
+ :root #cd .cd-l{color:#69667a;font-size:11px;letter-spacing:.09em}
+ :root .app-foot .app-dim{color:#696b79;opacity:1}
+ html.ny #nyGarland {
+  height:38px;z-index:5;pointer-events:none;
+  background:url(art/garland.svg) repeat-x center top;background-size:720px 38px
+ }
+ html.ny .app>header.top{margin-top:24px}
+ html.ny .app-foot .ny-gifts{
+  width:min(530px,100%);aspect-ratio:1200/390;position:relative;
+  margin:0 auto 15px;isolation:isolate
+ }
+ html.ny .ny-gifts:before,html.ny .ny-gifts:after{
+  position:absolute;content:"";inset:0;background:center bottom/contain no-repeat;
+ }
+ html.ny .ny-gifts:before{background-image:url(art/winter-far.webp);filter:blur(3px);opacity:.62;transform:translateY(-13%)}
+ html.ny .ny-gifts:after{background-image:url(art/winter.webp)}
+ :root #catBtn{background:linear-gradient(145deg,#fff1da,#f6dfd4);border:1px solid #efceb5}
+ :root #catBtn svg{transform:scale(1.13) translateY(1px)}
+ :root #catDlg{font-family:var(--ic-face)}
+ :root #catDlg .cat-stage-wrap{margin-bottom:0}
+ :root #guide .gd-do{color:#544777;background:#ece9f6;animation:none;box-shadow:none}
+ :root #catDlg .cat-quiz{border:0;border-radius:16px;background:var(--mark-bg);color:white}
+}
+@media screen and (max-width:700px){
+ html.ny #nyGarland{height:28px;background-size:510px 27px;background-position:10px top}
+ html.ny .app>.top{margin-top:21px}
+}
+@media(forced-colors:active){:root #cd .cd-t{color:CanvasText;background:none}}
+@media screen and (max-width:365px) {
+ :root .app .sh-list .sh-row:not(.sh-ex){
+  grid-template-columns:24px minmax(0,1fr) 34px;
+  grid-template-areas:"i n x" ". y y" ". m m";gap:6px;align-items:center
+ }
+ :root .app .sh-list .sh-row:not(.sh-ex)>.sh-yn{justify-self:start}
 }

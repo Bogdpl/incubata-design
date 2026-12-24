@@ -62,8 +62,8 @@ function lens(group){
  }
  function contents(){
    // One backing store per track. During a gesture only the dirty rectangle changes.
-   const widest=Math.ceil(Math.max(...items.map(b=>b.w))+5);
-   const tallest=Math.ceil(Math.max(...items.map(b=>b.h))+4);
+   const widest=Math.ceil(Math.max(...items.map(b=>b.w))+10);
+   const tallest=Math.ceil(Math.max(...items.map(b=>b.h))+7);
    // Use whole samples per screen pixel at 100%, 125% and 150% scaling.
    ratio=window.devicePixelRatio||1;
    const samples=Math.ceil(2/ratio);
@@ -130,12 +130,15 @@ function lens(group){
    const data=frame.data,r=Math.min(w,h)*.5*dpr,half=w*.5*dpr-r;
    data.fill(0);
    const speed=Math.min(1,Math.hypot(vx,vy));
-   const power=strength*(.18+.45*o.lift+.37*speed);
+   const power=strength*(.22+.57*o.lift+.21*speed);
    const tiltX=(o.x/bounds.width-.5)*.58+vx*.44;
    const tiltY=(o.y/bounds.height-.5)*.43+vy*.38;
-   const spread=(.03*strength+power*.41)*dpr;
-   const depth=Math.min(1.08*dpr,r*.054)*power;
+   const spread=(.075*strength+power*.72)*dpr;
+   const depth=Math.min(1.43*dpr,r*.068)*power;
    const inner=1-rimWidth;
+   // Reflections move with the normal, the pointer and the tilt of the glass.
+   const shineX=tiltX*.72-.44,shineY=-Math.sqrt(1-shineX*shineX);
+   const glint=(.62+.38*speed)*o.lift+.36*speed;
    for(let row=0;row<H;row++){
      const y=row-cy;
      if(Math.abs(y)>=r)continue;
@@ -143,7 +146,7 @@ function lens(group){
      const start=Math.max(0,Math.ceil(cx-half-arc)),end=Math.min(W-1,Math.floor(cx+half+arc));
      const flatEnd=Math.ceil(cx-half),flatStart=Math.floor(cx+half);
      const v=(y/r+1)*.5,glass=255-21*v-100*Math.max(0,v-.7);
-     let amount=0,dx=0,dy=0,sx=0,sy=0,light=0;
+     let amount=0,dx=0,dy=0,sx=0,sy=0,light=0,redTint=0,blueTint=0;
      for(let col=start;col<=end;col++){
        // The surface normal is constant along the flat part of each row.
        if(col<=flatEnd||col>=flatStart||col===start){
@@ -151,26 +154,38 @@ function lens(group){
          const dist=Math.sqrt(u*u+y*y)/r;
          if(dist>1||dist<=inner){amount=0;continue}
          const t=(dist-inner)/rimWidth;
-         const k=Math.min(1,t*t*1.75);
+         // Skip the clear centre; leave the browser's original text untouched.
+         if(t<.26){amount=0;continue}
+         const k=Math.min(1,(t-.26)*2.22);
          const nx=u/(r*dist),ny=y/(r*dist);
          const tilt=nx*tiltX+ny*tiltY;
-         const edge=Math.min(1,(1-dist)*r/(2*dpr));
+         const inset=(1-dist)*r/dpr,edge=Math.min(1,inset*.83);
          amount=k*k*(3-2*k)*edge;
-         // Bend all three rays together, then split them along the normal.
-         const bend=depth*t*t*t*(1+.18*tilt)*edge;
+         // A shared bend, with separate red and blue rays at the rounded lip.
+         const bend=depth*t*t*(1+.14*tilt)*edge;
+         const split=spread*t*(.22+.78*t);
          dx=bend*nx;dy=bend*ny;
-         sx=spread*t*t*(nx+.18*tiltX);
-         sy=spread*t*t*(ny+.15*tiltY);
-         light=(.23+tilt)*t*power*9+(1-edge)*16;
+         sx=split*(nx+.18*tiltX);
+         sy=split*(ny+.15*tiltY);
+         const facing=nx*shineX+ny*shineY;
+         const shine=Math.max(0,Math.abs(facing)*6-5);
+         const ridge=Math.max(0,1-Math.abs(inset-2.8)*.46);
+         const bevel=Math.max(0,1-Math.abs(inset-5)*.24);
+         light=(.18+tilt)*t*power*6+ridge*(10+shine*36)-bevel*(10+8*glint);
+         const flash=glint*ridge*(.24+.76*shine);
+         redTint=flash*(nx*44-20);blueTint=flash*(15-nx*37);
        }
        if(!amount)continue;
        const ax=x0+col-dx,ay=y0+row-dy,i=(row*frame.width+col)*4;
        // Preserve common luminance and continuous coverage, including small
        // differences in antialiased strokes on low-density screens.
-       const mid=sampleAt(ax,ay),bg=glass+light-.14*mid;
-       data[i]=bg-.63*sampleAt(ax+sx,ay+sy);
-       data[i+1]=bg+1-.62*mid;
-       data[i+2]=bg+5-.56*sampleAt(ax-sx,ay-sy);
+       const mid=sampleAt(ax,ay),bg=glass+light;
+       const redRay=sampleAt(ax+sx,ay+sy),blueRay=sampleAt(ax-sx,ay-sy);
+       // Retain thin, unsaturated strokes where all three rays coincide.
+       const common=Math.min(mid,redRay,blueRay);
+       data[i]=bg+redTint-.99*redRay+.20*common;
+       data[i+1]=bg+1-.93*mid+.15*common;
+       data[i+2]=bg+6+blueTint-.94*blueRay+.23*common;
        data[i+3]=255*amount;
      }
    }
@@ -240,7 +255,9 @@ function lens(group){
   vy=red.matches?0:speedY*(1-dec)+vy*dec;
   if(Math.abs(vx)+Math.abs(vy)<.003)vx=vy=0;
   const motion=red.matches?0:Math.min(1,Math.abs(vx)+Math.abs(vy)+o.lift);
-  const w=o.w+motion*3,h=o.h+motion*2.5;
+  // Stretch along the direction of motion, then settle without a loop.
+  const stretch=red.matches?0:Math.min(1,Math.abs(vx))*o.lift;
+  const w=o.w+motion*3+stretch*4,h=o.h+motion*3-stretch*1.35;
   // Keep the layer dimensions stable. A position or size change during a
   // drag now updates compositor transforms instead of relaying out the track.
   // Idle controls keep only the CSS glass. Allocate pixel buffers on motion.
@@ -373,3 +390,16 @@ const refreshAll=()=>document.querySelectorAll(tracks).forEach(g=>mounted.get(g)
 window.addEventListener('resize',refreshAll,{passive:true});
 document.fonts.ready.then(refreshAll);
 })();
+
+// Keep each reference section independent of form input and of the other guide.
+for(const guide of document.querySelectorAll('#dilGuideMain,#dilGuideHow')){
+ const key='ui:guide:'+guide.id;
+ const items=[...guide.querySelectorAll(':scope > details')];
+ try{
+  const open=localStorage.getItem(key);
+  if(open!==null&&items[open])items[open].open=true;
+ }catch{}
+ guide.addEventListener('toggle',()=>{
+  try{localStorage.setItem(key,String(items.findIndex(item=>item.open)))}catch{}
+ },true);
+}

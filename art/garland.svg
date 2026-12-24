@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="38" viewBox="0 0 720 38">
+ <style>
+  @media(prefers-reduced-motion:no-preference){
+   .glow{animation:light 4s ease-in-out infinite alternate}
+   .late{animation-delay:-2.7s}
+   @keyframes light{0%{opacity:.42}100%{opacity:1}}
+  }
+ </style>
+ <defs>
+  <radialGradient id="glass" cx=".28" cy=".2" r=".84">
+   <stop stop-color="#fff" stop-opacity=".85"/><stop offset=".37" stop-color="#fff" stop-opacity=".12"/>
+   <stop offset=".7" stop-color="#333265" stop-opacity=".01"/><stop offset="1" stop-color="#352851" stop-opacity=".29"/>
+  </radialGradient>
+  <radialGradient id="halo"><stop stop-color="#fff2b6"/><stop offset="1" stop-color="#ffc16e" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffdf91"/><stop offset=".47" stop-color="#ffc452"/><stop offset="1" stop-color="#d18635"/></linearGradient>
+  <g id="ball">
+   <path d="M0 0V4" stroke="#958397"/><rect x="-2.7" y="2.4" width="5.4" height="4" rx="1" fill="url(#gold)"/>
+   <circle cy="11.5" r="7" fill="currentColor"/><circle cy="11.5" r="7" fill="url(#glass)"/>
+   <path d="M-5 12q5 3 10 0" fill="none" stroke="#fff" opacity=".58"/>
+  </g>
+  <g id="star">
+   <path d="M0 0V4" stroke="#958397"/><path d="M0 2 2.9 7.7 9 8.6 4.5 13 5.6 19 0 16 -5.6 19 -4.5 13 -9 8.6 -2.9 7.7Z" fill="url(#gold)" stroke="#d89a50" stroke-linejoin="round"/>
+   <path d="M0 3 0 11 -8 9 -3 8Z" fill="#fff3c4"/>
+  </g>
+  <g id="sweet" transform="rotate(-24 0 9)">
+   <path d="M-3.5 8C-5 1 4 0 4 6V20" fill="none" stroke="#e05065" stroke-width="5.7" stroke-linecap="round"/>
+   <path d="M-3.5 8C-5 1 4 0 4 6V20" fill="none" stroke="#fff5ec" stroke-width="5.2" stroke-dasharray="3.15 3.2"/>
+  </g>
+  <g id="candy" transform="rotate(18 0 10)">
+   <path d="M-12 5 -4 9 -4 11 -12 15 -11 10ZM12 5 4 9 4 11 12 15 11 10Z" fill="#a484d5"/>
+   <circle cy="10" r="6.8" fill="#8d68ca"/><path d="M-5 6q6 0 7 10M1 4Q5 6 6 12" fill="none" stroke="#fff" stroke-width="2.2"/><circle cy="10" r="6.8" fill="url(#glass)"/>
+  </g>
+  <g id="frost">
+   <ellipse rx="9" ry="9.5" cy="12" fill="#fff" stroke="#e2dce6"/>
+   <ellipse cy="10" rx="7.5" ry="5.2" fill="#fcb693"/>
+   <path d="M-8 7Q-5 -3 1 -2Q7 -2 9 5L4 3L7 7Z" fill="#df3c5a"/>
+   <rect x="-9" y="5" width="17" height="3.6" rx="1.8" fill="#fff" stroke="#e8e1eb" stroke-width=".6"/><circle cx="9" cy="5" r="2.6" fill="white" stroke="#dfdbe8"/>
+   <circle cx="-3" cy="10.6" r="1.1" fill="#483343"/><circle cx="3" cy="10.6" r="1.1" fill="#483343"/>
+   <path d="M-7 15Q-3 10 0 13Q3 10 7 15Q3 17 0 15Q-3 17 -7 15" fill="white"/>
+   <ellipse cy="12.8" rx="2.4" ry="1.7" fill="#ed745b"/>
+  </g>
+  <g id="bulb">
+   <circle cy="5" r="14" fill="url(#halo)"/><rect x="-1.7" y="-.5" width="3.4" height="3" rx=".7" fill="#94808e"/>
+   <ellipse cy="6" rx="3.1" ry="4.3" fill="#fff6c1" stroke="#eeb461"/><ellipse cx="-1" cy="5" rx=".8" ry="2" fill="white"/>
+  </g>
+ </defs>
+ <path d="M0 1 Q90 23 180 1Q270 23 360 1Q450 23 540 1Q630 23 720 1" stroke="#9689a4" stroke-width="1.35" fill="none"/>
+ <g class="glow"><use xlink:href="#bulb" x="30" y="7"/><use xlink:href="#bulb" x="150" y="7"/><use xlink:href="#bulb" x="210" y="7"/><use xlink:href="#bulb" x="330" y="7"/><use xlink:href="#bulb" x="450" y="12"/><use xlink:href="#bulb" x="570" y="7"/><use xlink:href="#bulb" x="690" y="7"/></g>
+ <g class="glow late"><use xlink:href="#bulb" x="90" y="12"/><use xlink:href="#bulb" x="270" y="12"/><use xlink:href="#bulb" x="390" y="7"/><use xlink:href="#bulb" x="510" y="7"/><use xlink:href="#bulb" x="630" y="12"/></g>
+ <use xlink:href="#ball" x="60" y="10.5" color="#8f74c6"/><use xlink:href="#sweet" x="120" y="11"/>
+ <use xlink:href="#star" x="180" y="1"/><use xlink:href="#frost" x="240" y="11"/><use xlink:href="#ball" x="300" y="11" color="#32b5a3"/>
+ <use xlink:href="#candy" x="360" y="1"/><use xlink:href="#star" x="420" y="11"/><use xlink:href="#ball" x="480" y="11" color="#e25472"/>
+ <use xlink:href="#sweet" x="540" y="1"/><use xlink:href="#ball" x="600" y="11" color="#679ad9"/><use xlink:href="#candy" x="660" y="11"/>
+</svg>
