@@ -1,27 +1,43 @@
 (()=>{
 'use strict';
-const by=id=>document.getElementById(id),one=s=>document.querySelector(s);
-const seg=by('bMode'),red=matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+const by=id=>document.getElementById(id);
+const red=matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 function el(tag,cl){const e=document.createElement(tag);e.className=cl;return e}
-const strength=2;
+const strength=4;
 const look=new URLSearchParams(location.search).get('look');
 if(/^[1-5]$/.test(look))document.documentElement.dataset.look=look;
 
-// The same optical surface for the header, navigation dock and both selectors.
-function lens(group,selector,active){
- if(!group||!window.ResizeObserver)return;
- const cap=el('div','ic-lens');
+// Only segmented, single-choice controls. A prefix, a checkbox, or a button
+// which performs an action on its own must keep its native interaction.
+const tracks='#bMode,.seg,.sh-yn,.wseg,.st-mode,.st-tabs,.stp,.t-repeats-actions,#seedCats,#kLam,#kTarget,#hLam';
+const selector=':scope > button,:scope > label';
+const mounted=new WeakMap();
+if(!window.ResizeObserver)return;
+const resize=new ResizeObserver(entries=>{
+ for(const {target} of entries)mounted.get(target)?.refresh();
+});
+function lens(group){
+ if(mounted.has(group))return;
+ const active=()=>group.querySelector(':scope > button[aria-selected=true],:scope > button[aria-pressed=true],:scope > button.on,:scope > input:checked+label');
+ const disabled=node=>node.matches(':disabled,[aria-disabled=true]')||node.control?.disabled;
+ let gesture=null;
+ const life=new AbortController();
+ const cap=el('span','ic-lens');
+ cap.style.transformOrigin='0 0';
  cap.setAttribute('aria-hidden','true');
  cap.inert=true;
  // A small local texture per track. Only the visible button captions, separators
  // and their own SVG symbols enter the texture. No document or form capture.
- const film=el('canvas','ic-optics'), surface=film.getContext('2d',{alpha:false,willReadFrequently:true});
+ const film=el('canvas','ic-optics'), surface=film.getContext('2d',{alpha:true,willReadFrequently:true});
  const atlas=el('canvas',''),brush=atlas.getContext('2d',{willReadFrequently:true});
  if(!surface||!brush)return;
  const pad=20;
- let rows=[],lastW=0,lastH=0,warmed=false;
+ let rows=[],lastW=0,lastH=0;
  let dpr=1,stride=0,ink=null,frame=null,vx=0,vy=0,drawable=false;
- cap.append(film);
+ // Place the glass below the DOM text. The curved rim also stays underneath.
+ film.hidden=true;
+ film.setAttribute('aria-hidden','true');
+ film.inert=true;
  function paintSymbol(svg,r){
    const ref=svg.querySelector('use')?.getAttribute('href');
    const icon=ref?.startsWith('#')?by(ref.slice(1)):svg;
@@ -48,22 +64,15 @@ function lens(group,selector,active){
    // One backing store per track. During a gesture only the dirty rectangle changes.
    const widest=Math.ceil(Math.max(...items.map(b=>b.w))+5);
    const tallest=Math.ceil(Math.max(...items.map(b=>b.h))+4);
-   dpr=Math.min(2,Math.max(1.25,devicePixelRatio||1),Math.max(1,Math.sqrt(23500/(widest*tallest))));
+   dpr=Math.min(3,Math.max(2,window.devicePixelRatio||1));
    const width=Math.ceil(widest*dpr),height=Math.ceil(tallest*dpr);
    if(!frame||film.width!==width||film.height!==height){
      film.width=width;film.height=height;
      frame=surface.createImageData(width,height);
-     frame.data.fill(255);
+     film.style.width=width/dpr+'px';film.style.height=height/dpr+'px';
    }
    lastW=lastH=0;
-   film.style.transformOrigin=cap.style.transformOrigin='0 0';
-   rows=[];
-   for(const item of items){
-     let row=rows.find(r=>Math.abs(r[0].y-item.y)<2);
-     if(!row){row=[];rows.push(row)}
-     row.push(item);item.row=row;
-   }
-   for(const row of rows)row.sort((a,b)=>a.x-b.x);
+   film.style.transformOrigin='0 0';
    stride=atlas.width=Math.ceil((bounds.width+2*pad)*dpr);
    atlas.height=Math.ceil((bounds.height+2*pad)*dpr);
    brush.setTransform(dpr,0,0,dpr,pad*dpr,pad*dpr);
@@ -101,125 +110,113 @@ function lens(group,selector,active){
    const l=x|0,t=y|0,f=x-l,g=y-t,p=l+t*stride;
    return (ink[p]*(1-f)+ink[p+1]*f)*(1-g)+(ink[p+stride]*(1-f)+ink[p+stride+1]*f)*g
  }
+ // Distance from the edge in units of the capsule radius. The previous
+ // falloff began at q=.28 (q = squared distance from the central axis).
+ const rimWidth=2*(1-Math.sqrt(.28));
  function refract(o,w,h){
    if(!ink)return;
-   const W=Math.min(frame.width,Math.ceil(w*dpr)),H=Math.min(frame.height,Math.ceil(h*dpr));
+   const W=Math.min(frame.width,Math.round(w*dpr)),H=Math.min(frame.height,Math.round(h*dpr));
    const cx=(o.x+pad)*dpr-.5,cy=(o.y+pad)*dpr-.5;
    const data=frame.data,rx=W*.5,ry=H*.5,r=Math.min(rx,ry),half=rx-r;
-   const px=o.x/bounds.width-.5,py=o.y/bounds.height-.5;
-   const speed=Math.min(1,Math.sqrt(vx*vx+vy*vy));
+   data.fill(0);
+   const speed=Math.min(1,Math.hypot(vx,vy));
    const power=strength*(.18+.45*o.lift+.37*speed);
-   const tiltX=px*.58+vx*.44,tiltY=py*.43+vy*.38;
+   const tiltX=(o.x/bounds.width-.5)*.58+vx*.44;
+   const tiltY=(o.y/bounds.height-.5)*.43+vy*.38;
+   const spread=(.055*strength+power*.77)*dpr;
+   // Only light and spectral fringes are painted behind the live labels.
+   // The page always typesets the glyphs, even at the very edge of the lens.
    for(let row=0;row<H;row++){
-     const y=row+.5-ry,f=(row+.5)/H;
-     const shade=f<.15?f*26.67:f<.70?4+(f-.15)*20:15+(f-.70)*116.67;
-     // Across the flat part of the capsule the surface normal only varies by row.
-     const left=Math.round(r),right=W-left,step=1-.021*power;
-     const ny0=y/r,q0=ny0*ny0,qq=q0*q0,edge=qq*qq;
-     const depth=Math.min(r,23*dpr),curve=depth*(.12*q0+.83*edge)*power;
-     const x0=cx+(.5-rx)*step-.073*tiltX*curve;
-     const y0=cy+y-(.275*ny0+.073*tiltY)*curve;
-     const chromatic=(.055*strength+power*.77)*(.07+.93*qq)*dpr;
-     const dx=chromatic*.18*tiltX,dy=chromatic*(ny0+.15*tiltY);
-     const light0=ny0*tiltY*qq,white0=255-shade+edge*5+light0*19*strength;
-     const t0=power*edge*light0*29;
-     for(let col=left,i=(row*frame.width+left)*4;col<right;col++,i+=4){
-       const ax=x0+col*step;
-       let white=white0,tint=t0;
-       if(q0>.48){
-          const k=(q0-.48)*1.92*power,my=ny0*depth*.25;
-          const outside=sampleAt(cx+col+.5-rx,cy+y+my),inside=sampleAt(cx+col+.5-rx,cy+y-my);
-          white-=k*(outside*.17+inside*.09);
-          tint+=k*(outside-inside)*.115;
-       }
-       const R=white+tint,G=white+f*5,B=white+f*13-tint;
-       const alpha=sampleAt(ax,y0);
-       if(qq<.025 && alpha===0){data[i]=R;data[i+1]=G;data[i+2]=B;continue}
-       data[i]=R+(52-R)*sampleAt(ax+dx,y0+dy)/255;
-       data[i+1]=G+(54-G)*alpha/255;
-       data[i+2]=B+(71-B)*sampleAt(ax-dx,y0-dy)/255;
-     }
-     // Only visit the two rounded ends. Pixels outside the rim are clipped.
-     const margin=Math.max(0,Math.floor(r-Math.sqrt(Math.max(0,r*r-y*y)))-2);
+     const y=row+.5-ry,margin=Math.max(0,Math.floor(r-Math.sqrt(r*r-y*y)));
+     const inner=1-rimWidth;
+     const flatEnd=Math.floor(r),flatStart=W-flatEnd;
+     let nx=0,ny=0,amount=0,sx=0,sy=0,light=0;
      for(let col=margin;col<W-margin;col++){
-       if(col===left)col=right;
-       const x=col+.5-rx,i=(row*frame.width+col)*4;
-       // Distance to the central axis of a capsule. The gradient gives the
-       // normal of the curved meniscus independently of the caption length.
-       const u=x>half?x-half:x< -half?x+half:0;
-       const q=Math.min(1,(u*u+y*y)/(r*r)),q2=q*q,q4=q2*q2;
-       const nx=u/r,ny=y/r;
-       const bend=(.12*q+.83*q4)*power;
-       const thickness=Math.min(r,23*dpr);
-       const slipX=thickness*(.275*nx+.073*tiltX)*bend;
-       const slipY=thickness*(.275*ny+.073*tiltY)*bend;
-       const ax=cx+x*(1-.021*power)-slipX,ay=cy+y*(1-.021*power)-slipY;
-       // Three slightly different paths through the glass. The channels
-       // coincide in the centre and separate where the glass curves.
-       const dispersion=(.055*strength+power*.77)*(.07+.93*q2)*dpr;
-       const sx=dispersion*(nx+.18*tiltX),sy=dispersion*(ny+.15*tiltY);
-       const green=sampleAt(ax,ay);
-       const rr=sampleAt(ax+sx,ay+sy),bb=sampleAt(ax-sx,ay-sy);
-       // Edge reflections come from neighbouring ink, not an animated ramp.
-       let reflect=0,tint=0;
-       if(q>.48){
-         const k=(q-.48)*1.92;
-         const mx=nx*thickness*.25,my=ny*thickness*.25;
-         const outside=sampleAt(cx+x+mx,cy+y+my);
-         const inside=sampleAt(cx+x-mx,cy+y-my);
-         reflect=k*(outside*.17+inside*.09)*power;
-         tint=k*(outside-inside)*.115*power;
+       const x=col+.5-rx;
+       // The surface normal is constant along the flat part of each row.
+       if(col<=flatEnd||col>=flatStart||col===margin){
+         const u=x>half?x-half:x< -half?x+half:0;
+         const dist=Math.sqrt(u*u+y*y)/r;
+         if(dist>1||dist<=inner){amount=0;continue}
+         const t=(dist-inner)/rimWidth;
+         const k=t*t*(3-2*t);
+         nx=u/(r*dist);ny=y/(r*dist);
+         const tilt=nx*tiltX+ny*tiltY;
+         amount=k*(.58+.42*t)*Math.min(1,(1-dist)*r);
+         const dispersion=spread*(.18+.82*k);
+         sx=dispersion*(nx+.18*tiltX);
+         sy=dispersion*(ny+.15*tiltY);
+         light=(.23+tilt)*t;
        }
-       const light=(nx*tiltX+ny*tiltY)*q2;
-       const white=255-shade+q4*5+light*19*strength-reflect;
-       const chroma=tint+power*q4*light*29;
-       const R=white+chroma,G=white+f*5,B=white+f*13-chroma;
-       data[i]=R+(52-R)*rr/255;
-       data[i+1]=G+(54-G)*green/255;
-       data[i+2]=B+(71-B)*bb/255;
-       data[i+3]=255
+       if(!amount)continue;
+       const ax=cx+x,ay=cy+y,i=(row*frame.width+col)*4;
+       // The outer rays diverge in opposite directions. Discard their common
+       // luminance so that no second, scaled copy of a letter can be seen.
+       const redRay=sampleAt(ax+sx,ay+sy),blueRay=sampleAt(ax-sx,ay-sy);
+       const greenRay=sampleAt(ax+.12*sx,ay+.12*sy);
+       const lo=Math.min(redRay,greenRay,blueRay);
+       const range=Math.max(redRay,greenRay,blueRay)-lo;
+       if(range>3){
+         const gain=255/range;
+         data[i]=255-(redRay-lo)*gain;
+         data[i+1]=247-(greenRay-lo)*gain*.88;
+         data[i+2]=255-(blueRay-lo)*gain*.8;
+         data[i+3]=amount*Math.min(235,range*1.35);
+       }else{
+         data[i]=light>0?255:108;
+         data[i+1]=light>0?255:133;
+         data[i+2]=light>0?255:203;
+         data[i+3]=Math.min(145,52*power*Math.abs(light))*amount;
+       }
      }
    }
-   surface.putImageData(frame,0,0,0,0,W,H)
+   surface.putImageData(frame,0,0)
  }
- group.append(cap);
+ group.append(cap,film);
  group.classList.add('ic-track');
- let items=[],bounds,hand=null,skipClick=0,task=0,pending=0,ready=false,pose=null,dest,previous=0;
+ let items=[],bounds,hand=null,skipClick=0,task=0,pending=0,ready=false,pose=null,dest,previous=0,dirty=true;
  const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
  const measure=(b)=>{
   const r=b.getBoundingClientRect();
   return {node:b,x:r.left-bounds.left+r.width/2,y:r.top-bounds.top+r.height/2,w:r.width,h:r.height};
  };
+ function clear(){
+  gesture?.abort();gesture=null;
+  pose=dest=hand=null;
+  cap.hidden=film.hidden=true;
+  drawable=false;vx=vy=previous=0;
+  cap.classList.remove('ic-refracting');
+  group.classList.remove('ic-held','ic-drag','ic-ready');
+ }
  function align(){
   if(!dest)return;
   if(!task)task=requestAnimationFrame(tick);
  }
- function sync(rebuild=false){
-  if(!group.getClientRects().length){
-   ready=false;pose=null;dest=null;hand=null;cap.hidden=true;
-   group.classList.remove('ic-held','ic-drag');vx=vy=previous=0;return;
+ function sync(rebuild=false,origin=null){
+  if(!group.isConnected||!group.getClientRects().length){
+   ready=false;clear();return;
   }
-  bounds=group.getBoundingClientRect();
+  const rect=group.getBoundingClientRect();
+  bounds={left:rect.left+group.clientLeft,top:rect.top+group.clientTop,width:group.clientWidth,height:group.clientHeight};
   if(rebuild||!ready){
    items=[...group.querySelectorAll(selector)].map(measure).filter(b=>b.w>0&&b.h>0);
-   if(!items.length){ready=false;cap.hidden=true;return}
-   contents();group.classList.toggle('ic-multi',items.at(-1).y-items[0].y>5);
+   if(!items.length){ready=false;clear();return}
+   rows=[];
+   for(const item of items){
+     let row=rows.find(r=>Math.abs(r[0].y-item.y)<2);
+     if(!row){row=[];rows.push(row)}
+     row.push(item);item.row=row;
+   }
+   for(const row of rows)row.sort((a,b)=>a.x-b.x);
+   dirty=true;ready=true;
+   group.classList.toggle('ic-multi',items.at(-1).y-items[0].y>5);
   }
-  const target=active(),a=items.find(b=>b.node===target);
-  if(!a){cap.hidden=true;ready=false;dest=pose=null;return}
+  const target=active()||origin;
+  const a=items.find(b=>b.node===target);
+  if(!a){if(!hand)clear();return}
   if(!pose||rebuild&&!hand){pose={x:a.x,y:a.y,w:a.w,h:a.h,lift:0}}
   if(!hand)dest={...a,lift:0};
-  // Prepare the first raster during idle time, never in the pointer-down handler.
-  if(!warmed&&!red.matches){
-    warmed=true;
-    const warm=()=>{
-      if(!pose||drawable||hand||!ready||document.hidden)return;
-      refract({...pose,lift:1},pose.w+3,pose.h+2.5);
-    };
-    if(window.requestIdleCallback)requestIdleCallback(warm);
-    else setTimeout(warm,160);
-  }
-  ready=true;cap.hidden=false;group.classList.add('ic-ready');align();
+  cap.hidden=false;group.classList.add('ic-ready');align();
  }
  function tick(t){
   task=0;if(!pose||!dest)return;
@@ -242,6 +239,9 @@ function lens(group,selector,active){
   const w=o.w+motion*3,h=o.h+motion*2.5;
   // Keep the layer dimensions stable. A position or size change during a
   // drag now updates compositor transforms instead of relaying out the track.
+  // Idle controls keep only the CSS glass. Allocate pixel buffers on motion.
+  const moving=!red.matches&&!!(hand?.moved||vx||vy||Math.abs(o.x-dest.x)+Math.abs(o.y-dest.y)>.002);
+  if(moving&&dirty){contents();dirty=false}
   if(!lastW || w/lastW>1.16 || w/lastW<.86 || !motion&&!diff&&lastW!==w){
     lastW=w;cap.style.width=w+'px';
   }
@@ -250,9 +250,9 @@ function lens(group,selector,active){
   }
   const scaleX=w/lastW,scaleY=h/lastH;
   cap.style.transform='translate3d('+(o.x-w/2)+'px,'+(o.y-h/2)+'px,0) scale('+scaleX+','+scaleY+')';
-  if(motion||diff>.002)film.style.transform='scale('+frame.width/(dpr*w)+','+frame.height/(dpr*h)+')';
-  const moving=!!(motion>0||diff>.002);
-  if(drawable!==moving){cap.classList.toggle('ic-refracting',moving);drawable=moving}
+  // A press on its own raises the glass without re-rasterising any glyph.
+  if(moving)film.style.transform='translate3d('+(o.x-w/2)+'px,'+(o.y-h/2)+'px,0)';
+  if(drawable!==moving){film.hidden=!moving;cap.classList.toggle('ic-refracting',moving);drawable=moving}
   if(moving)refract(o,w,h);
   if(diff>.002||vx||vy)align();else previous=0;
  }
@@ -294,6 +294,7 @@ function lens(group,selector,active){
  }
  function end(e,commit){
   if(!hand||(e.pointerId!==undefined&&e.pointerId!==hand.id))return;
+  gesture?.abort();gesture=null;
   const prev=hand;hand=null;group.classList.remove('ic-drag','ic-held');
   if(group.hasPointerCapture(prev.id))group.releasePointerCapture(prev.id);
   if(prev.moved){
@@ -301,41 +302,71 @@ function lens(group,selector,active){
    const x=e.clientX-bounds.left,y=e.clientY-bounds.top;
    if(commit&&x>=-18&&x<=bounds.width+18&&y>=-22&&y<=bounds.height+22){
     const item=nearest(x,y);
-    if(item&&item.node!==active()&&item.node.isConnected)item.node.click();
+    if(item&&!disabled(item.node)&&item.node!==active()&&item.node.isConnected)item.node.click();
    }
   }
   sync()
  }
  group.addEventListener('pointerdown',e=>{
   if(red.matches||hand||e.button!==0||!e.isPrimary)return;
-  skipClick=0;sync();
-  if(!ready)return;
+  const origin=e.target.closest('button,label');
+  if((origin&&disabled(origin))||e.target.closest('.st-tabs-note'))return;
+  skipClick=0;sync(false,origin);
+  if(!ready||!dest)return;
   hand={id:e.pointerId,x:e.clientX-bounds.left,y:e.clientY-bounds.top,moved:false};
   group.classList.add('ic-held');
   dest.lift=1;align();
- });
+  // Only the control being dragged needs global listeners.
+  gesture=new AbortController();
+  const {signal}=gesture;
+  window.addEventListener('pointermove',move,{passive:true,signal});
+  window.addEventListener('pointerup',e=>end(e,true),{capture:true,signal});
+  window.addEventListener('pointercancel',e=>end(e,false),{capture:true,signal});
+  group.addEventListener('lostpointercapture',e=>{if(e.target===group)end(e,false)},{signal});
+  window.addEventListener('blur',e=>end(e,false),{signal});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')end(e,false)},{signal});
+ },{signal:life.signal});
  group.addEventListener('click',e=>{
   if(e.detail&&performance.now()<skipClick){e.preventDefault();e.stopImmediatePropagation();skipClick=0}
- },true);
- window.addEventListener('pointermove',move,{passive:true});
- window.addEventListener('pointerup',e=>end(e,true),true);
- window.addEventListener('pointercancel',e=>end(e,false),true);
- group.addEventListener('lostpointercapture',e=>{if(e.target===group)end(e,false)});
- window.addEventListener('blur',e=>end(e,false));
- window.addEventListener('keydown',e=>{if(e.key==='Escape')end(e,false)});
- group.addEventListener('change',()=>sync());
+ },{capture:true,signal:life.signal});
+ group.addEventListener('change',()=>sync(),{signal:life.signal});
  // Changing selection does not invalidate the label atlas.
  const watch=new MutationObserver(records=>{
-  if(!group.contains(cap))group.append(cap);
-  const rebuild=records.some(r=>!cap.contains(r.target)&&(r.type==='characterData'||r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n!==cap)||r.attributeName==='href'));
-  if(rebuild)queue(true);else if(records.some(r=>r.type==='attributes'&&r.target!==group&&!cap.contains(r.target)))sync();
+  if(cap.parentNode!==group||film.previousElementSibling!==cap)group.append(cap,film);
+  const rebuild=records.some(r=>r.target!==film&&!cap.contains(r.target)&&(r.type==='characterData'||r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n!==cap&&n!==film)||['href','hidden'].includes(r.attributeName)));
+  if(rebuild)queue(true);
+  else if(records.some(r=>r.type==='attributes'&&r.target!==group&&r.target!==film&&!cap.contains(r.target)))queue(false);
  });
- watch.observe(group,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','href','aria-selected','aria-pressed','checked']});
- new ResizeObserver(()=>queue(true)).observe(group);
- window.addEventListener('resize',()=>queue(true));
- document.fonts.ready.then(()=>queue(true));sync(true);
+ watch.observe(group,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','class','href','aria-selected','aria-pressed','checked']});
+ mounted.set(group,{
+  refresh:()=>queue(true),
+  dispose(){
+   life.abort();watch.disconnect();resize.unobserve(group);clear();
+   cancelAnimationFrame(task);cancelAnimationFrame(pending);
+   mounted.delete(group);
+   cap.remove();film.remove();
+   group.classList.remove('ic-track','ic-multi');
+  }
+ });
+ resize.observe(group);
+ sync(true);
 }
-lens(one('.top .seg'),'button',()=>one('.top .seg [aria-selected=true]'));
-lens(seg,'label',()=>seg.querySelector('input:checked+label'));
-lens(by('seedCats'),'.chip',()=>one('#seedCats .chip.on'));
+// Rows and dialogs are created on demand. A moved or reused element keeps
+// its controller. Disconnected controls release observers and graphics buffers.
+function visit(node,fn){
+ if(node.nodeType!==1||node.matches('.ic-lens,.ic-optics'))return;
+ if(node.matches(tracks))fn(node);
+ if(node.childElementCount)node.querySelectorAll(tracks).forEach(fn);
+}
+const lifecycle=new MutationObserver(records=>{
+ for(const record of records){
+  for(const node of record.removedNodes)if(!node.isConnected)visit(node,g=>mounted.get(g)?.dispose());
+  for(const node of record.addedNodes)if(node.isConnected)visit(node,lens);
+ }
+});
+lifecycle.observe(document.body,{childList:true,subtree:true});
+document.querySelectorAll(tracks).forEach(lens);
+const refreshAll=()=>document.querySelectorAll(tracks).forEach(g=>mounted.get(g)?.refresh());
+window.addEventListener('resize',refreshAll,{passive:true});
+document.fonts.ready.then(refreshAll);
 })();
