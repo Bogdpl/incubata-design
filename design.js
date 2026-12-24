@@ -33,8 +33,8 @@ function lens(group){
  if(!surface||!brush)return;
  const pad=20;
  let rows=[],lastW=0,lastH=0;
- let dpr=1,stride=0,ink=null,frame=null,vx=0,vy=0,drawable=false;
- // Place the glass below the DOM text. The curved rim also stays underneath.
+ let ratio=1,dpr=1,stride=0,ink=null,frame=null,vx=0,vy=0,drawable=false;
+ // The glass sits below the labels. Only the curved rim overlays the text.
  film.hidden=true;
  film.setAttribute('aria-hidden','true');
  film.inert=true;
@@ -64,13 +64,16 @@ function lens(group){
    // One backing store per track. During a gesture only the dirty rectangle changes.
    const widest=Math.ceil(Math.max(...items.map(b=>b.w))+5);
    const tallest=Math.ceil(Math.max(...items.map(b=>b.h))+4);
-   dpr=Math.min(3,Math.max(2,window.devicePixelRatio||1));
-   const width=Math.ceil(widest*dpr),height=Math.ceil(tallest*dpr);
+   // Use whole samples per screen pixel at 100%, 125% and 150% scaling.
+   ratio=window.devicePixelRatio||1;
+   const samples=Math.ceil(2/ratio);
+   dpr=Math.min(3,ratio*samples);
+   const width=Math.ceil(widest*dpr/samples)*samples,height=Math.ceil(tallest*dpr/samples)*samples;
    if(!frame||film.width!==width||film.height!==height){
      film.width=width;film.height=height;
      frame=surface.createImageData(width,height);
-     film.style.width=width/dpr+'px';film.style.height=height/dpr+'px';
    }
+   film.style.width=width/dpr+'px';film.style.height=height/dpr+'px';
    lastW=lastH=0;
    film.style.transformOrigin='0 0';
    stride=atlas.width=Math.ceil((bounds.width+2*pad)*dpr);
@@ -112,62 +115,63 @@ function lens(group){
  }
  // Distance from the edge in units of the capsule radius. The previous
  // falloff began at q=.28 (q = squared distance from the central axis).
- const rimWidth=1-Math.sqrt(.28);
+ const rimWidth=2*(1-Math.sqrt(.28));
  function refract(o,w,h){
    if(!ink)return;
-   const W=Math.min(frame.width,Math.round(w*dpr)),H=Math.min(frame.height,Math.round(h*dpr));
-   const cx=(o.x+pad)*dpr-.5,cy=(o.y+pad)*dpr-.5;
-   const data=frame.data,rx=W*.5,ry=H*.5,r=Math.min(rx,ry),half=rx-r;
+   // Snap only the raster origin. Preserve the subpixel pose of the glass
+   // and sample the stationary label texture in the same track coordinates.
+   const left=Math.floor((bounds.left+o.x-w/2)*ratio)/ratio-bounds.left;
+   const top=Math.floor((bounds.top+o.y-h/2)*ratio)/ratio-bounds.top;
+   film.style.transform='translate3d('+left+'px,'+top+'px,0)';
+   const x0=(left+pad)*dpr,y0=(top+pad)*dpr;
+   const cx=(o.x-left)*dpr-.5,cy=(o.y-top)*dpr-.5;
+   const W=Math.min(frame.width,Math.ceil(cx+.5+w*dpr/2));
+   const H=Math.min(frame.height,Math.ceil(cy+.5+h*dpr/2));
+   const data=frame.data,r=Math.min(w,h)*.5*dpr,half=w*.5*dpr-r;
    data.fill(0);
    const speed=Math.min(1,Math.hypot(vx,vy));
    const power=strength*(.18+.45*o.lift+.37*speed);
    const tiltX=(o.x/bounds.width-.5)*.58+vx*.44;
    const tiltY=(o.y/bounds.height-.5)*.43+vy*.38;
-   const spread=(.055*strength+power*.77)*dpr;
-   // Only light and spectral fringes are painted behind the live labels.
-   // The page always typesets the glyphs, even at the very edge of the lens.
+   const spread=(.03*strength+power*.41)*dpr;
+   const depth=Math.min(1.08*dpr,r*.054)*power;
+   const inner=1-rimWidth;
    for(let row=0;row<H;row++){
-     const y=row+.5-ry,margin=Math.max(0,Math.floor(r-Math.sqrt(r*r-y*y)));
-     const inner=1-rimWidth;
-     const flatEnd=Math.floor(r),flatStart=W-flatEnd;
-     let nx=0,ny=0,amount=0,sx=0,sy=0,light=0;
-     for(let col=margin;col<W-margin;col++){
-       const x=col+.5-rx;
+     const y=row-cy;
+     if(Math.abs(y)>=r)continue;
+     const arc=Math.sqrt(r*r-y*y);
+     const start=Math.max(0,Math.ceil(cx-half-arc)),end=Math.min(W-1,Math.floor(cx+half+arc));
+     const flatEnd=Math.ceil(cx-half),flatStart=Math.floor(cx+half);
+     const v=(y/r+1)*.5,glass=255-21*v-100*Math.max(0,v-.7);
+     let amount=0,dx=0,dy=0,sx=0,sy=0,light=0;
+     for(let col=start;col<=end;col++){
        // The surface normal is constant along the flat part of each row.
-       if(col<=flatEnd||col>=flatStart||col===margin){
-         const u=x>half?x-half:x< -half?x+half:0;
+       if(col<=flatEnd||col>=flatStart||col===start){
+         const x=col-cx,u=x>half?x-half:x< -half?x+half:0;
          const dist=Math.sqrt(u*u+y*y)/r;
          if(dist>1||dist<=inner){amount=0;continue}
          const t=(dist-inner)/rimWidth;
-         const k=t*t*(3-2*t);
-         nx=u/(r*dist);ny=y/(r*dist);
+         const k=Math.min(1,t*t*1.75);
+         const nx=u/(r*dist),ny=y/(r*dist);
          const tilt=nx*tiltX+ny*tiltY;
-         amount=k*(.58+.42*t)*Math.min(1,(1-dist)*r);
-         const dispersion=spread*(.18+.82*k);
-         sx=dispersion*(nx+.18*tiltX);
-         sy=dispersion*(ny+.15*tiltY);
-         light=(.23+tilt)*t;
+         const edge=Math.min(1,(1-dist)*r/(2*dpr));
+         amount=k*k*(3-2*k)*edge;
+         // Bend all three rays together, then split them along the normal.
+         const bend=depth*t*t*t*(1+.18*tilt)*edge;
+         dx=bend*nx;dy=bend*ny;
+         sx=spread*t*t*(nx+.18*tiltX);
+         sy=spread*t*t*(ny+.15*tiltY);
+         light=(.23+tilt)*t*power*9+(1-edge)*16;
        }
        if(!amount)continue;
-       const ax=cx+x,ay=cy+y,i=(row*frame.width+col)*4;
-       // The outer rays diverge in opposite directions. Discard their common
-       // luminance so that no second, scaled copy of a letter can be seen.
-       const redRay=sampleAt(ax+sx,ay+sy),blueRay=sampleAt(ax-sx,ay-sy);
-       const greenRay=sampleAt(ax+.12*sx,ay+.12*sy);
-       const lo=Math.min(redRay,greenRay,blueRay);
-       const range=Math.max(redRay,greenRay,blueRay)-lo;
-       if(range>3){
-         const gain=255/range;
-         data[i]=255-(redRay-lo)*gain;
-         data[i+1]=247-(greenRay-lo)*gain*.88;
-         data[i+2]=255-(blueRay-lo)*gain*.8;
-         data[i+3]=amount*Math.min(235,range*1.35);
-       }else{
-         data[i]=light>0?255:108;
-         data[i+1]=light>0?255:133;
-         data[i+2]=light>0?255:203;
-         data[i+3]=Math.min(145,52*power*Math.abs(light))*amount;
-       }
+       const ax=x0+col-dx,ay=y0+row-dy,i=(row*frame.width+col)*4;
+       // Preserve common luminance and continuous coverage, including small
+       // differences in antialiased strokes on low-density screens.
+       const mid=sampleAt(ax,ay),bg=glass+light-.14*mid;
+       data[i]=bg-.63*sampleAt(ax+sx,ay+sy);
+       data[i+1]=bg+1-.62*mid;
+       data[i+2]=bg+5-.56*sampleAt(ax-sx,ay-sy);
+       data[i+3]=255*amount;
      }
    }
    surface.putImageData(frame,0,0)
@@ -241,7 +245,7 @@ function lens(group){
   // drag now updates compositor transforms instead of relaying out the track.
   // Idle controls keep only the CSS glass. Allocate pixel buffers on motion.
   const moving=!red.matches&&!!(hand?.moved||vx||vy||Math.abs(o.x-dest.x)+Math.abs(o.y-dest.y)>.002);
-  if(moving&&dirty){contents();dirty=false}
+  if(moving&&(dirty||ratio!==(window.devicePixelRatio||1))){contents();dirty=false}
   if(!lastW || w/lastW>1.16 || w/lastW<.86 || !motion&&!diff&&lastW!==w){
     lastW=w;cap.style.width=w+'px';
   }
@@ -251,7 +255,6 @@ function lens(group){
   const scaleX=w/lastW,scaleY=h/lastH;
   cap.style.transform='translate3d('+(o.x-w/2)+'px,'+(o.y-h/2)+'px,0) scale('+scaleX+','+scaleY+')';
   // A press on its own raises the glass without re-rasterising any glyph.
-  if(moving)film.style.transform='translate3d('+(o.x-w/2)+'px,'+(o.y-h/2)+'px,0)';
   if(drawable!==moving){film.hidden=!moving;cap.classList.toggle('ic-refracting',moving);drawable=moving}
   if(moving)refract(o,w,h);
   if(diff>.002||vx||vy)align();else previous=0;
