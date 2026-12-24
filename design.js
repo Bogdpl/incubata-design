@@ -112,7 +112,7 @@ function lens(group){
  }
  // Distance from the edge in units of the capsule radius. The previous
  // falloff began at q=.28 (q = squared distance from the central axis).
- const rimWidth=2*(1-Math.sqrt(.28));
+ const rimWidth=1-Math.sqrt(.28);
  function refract(o,w,h){
    if(!ink)return;
    const W=Math.min(frame.width,Math.round(w*dpr)),H=Math.min(frame.height,Math.round(h*dpr));
