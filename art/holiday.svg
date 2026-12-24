@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260">
+ <defs>
+  <radialGradient id="snow" cx=".32" cy=".2" r=".82">
+   <stop stop-color="#fff"/><stop offset=".46" stop-color="#fffdf7"/><stop offset=".84" stop-color="#dadff5"/><stop offset="1" stop-color="#a8b5dc"/>
+  </radialGradient>
+  <radialGradient id="red" cx=".28" cy=".23" r=".83">
+   <stop stop-color="#ff9a72"/><stop offset=".4" stop-color="#f44a58"/><stop offset=".85" stop-color="#b11c42"/><stop offset="1" stop-color="#7e1b41"/>
+  </radialGradient>
+  <radialGradient id="plum" cx=".32" cy=".22" r=".87">
+   <stop stop-color="#c1a8ff"/><stop offset=".52" stop-color="#8670c3"/><stop offset=".89" stop-color="#514185"/><stop offset="1" stop-color="#403560"/>
+  </radialGradient>
+  <radialGradient id="sea" cx=".36" cy=".2" r=".82">
+   <stop stop-color="#a5efde"/><stop offset=".5" stop-color="#4fbdab"/><stop offset=".95" stop-color="#167573"/>
+  </radialGradient>
+  <radialGradient id="gold" cx=".27" cy=".25" r=".78"><stop stop-color="#fffcd6"/><stop offset=".33" stop-color="#ffda74"/><stop offset=".81" stop-color="#ee912b"/><stop offset="1" stop-color="#aa441e"/></radialGradient>
+  <radialGradient id="skin" cx=".43" cy=".12" r="1"><stop stop-color="#fff3c1"/><stop offset=".63" stop-color="#ffba8d"/><stop offset="1" stop-color="#d86456"/></radialGradient>
+  <radialGradient id="pine" cx=".39" cy=".28" r=".78"><stop stop-color="#6ac5a5"/><stop offset=".73" stop-color="#287572"/><stop offset="1" stop-color="#104055"/></radialGradient>
+  <radialGradient id="shine"><stop stop-color="#fff7ac"/><stop offset="1" stop-color="#ffd855" stop-opacity="0"/></radialGradient>
+  <linearGradient id="slope" x2="0" y2="1"><stop stop-color="#fdfdff"/><stop offset=".68" stop-color="#e7edff"/><stop offset="1" stop-color="#c6cfea"/></linearGradient>
+  <linearGradient id="ribbon"><stop stop-color="#f39c27"/><stop offset=".32" stop-color="#fff3b1"/><stop offset=".7" stop-color="#ffce5e"/><stop offset="1" stop-color="#be5621"/></linearGradient>
+  <path id="star" d="M0-12L3.8-4L12-3L6 3L7.5 11L0 7L-7.5 11L-6 3L-12-3L-3.8-4Z" fill="url(#gold)" stroke="#ffcd69" stroke-width="1.5" stroke-linejoin="round"/>
+  <g id="bough">
+   <path d="M0-66Q12-33 42-7Q52 4 25 4Q6 10-19 6Q-52 4-42-7Q-12-33 0-66Z" fill="url(#pine)"/>
+   <path d="M0-70Q9-43 35-18C40-11 34-5 27-9C19-16 16-2 6-7C-6-13-14 3-23-8C-32-14-35-5-39-15Q-11-40 0-70Z" fill="url(#snow)"/>
+  </g>
+  <g id="tree">
+   <rect x="-7" y="-35" width="14" height="40" rx="4" fill="#79505a"/>
+   <use href="#bough" y="-19"/><use href="#bough" transform="translate(0 -49) scale(.8)"/>
+   <use href="#bough" transform="translate(0 -75) scale(.59 .7)"/>
+   <circle cx="-25" cy="-23" r="4.3" fill="url(#red)"/><circle cx="7" cy="-19" r="4.8" fill="url(#gold)"/>
+   <circle cx="19" cy="-53" r="4.2" fill="url(#red)"/><circle cx="-12" cy="-79" r="4.1" fill="url(#gold)"/>
+   <circle cx="0" cy="-125" r="23" fill="url(#shine)"/><use href="#star" y="-125"/>
+  </g>
+  <g id="eye"><ellipse rx="4" ry="5.6" fill="#351d32"/><circle cx="-1" cy="-2" r="1.5" fill="#fffdf9"/></g>
+  <g id="snowman">
+   <path d="M-25-49L-53-66L-61-78M-53-66L-69-67M27-50L49-68L55-86M49-68L65-75" stroke="#764039" stroke-width="5.3" stroke-linecap="round" fill="none"/>
+   <ellipse cy="-30" rx="40" ry="36" fill="url(#snow)"/>
+   <circle cx="-2" cy="-29" r="4.4" fill="url(#plum)"/><circle cy="-12" r="4" fill="url(#plum)"/>
+   <path d="M11-49Q22-32 19-17" stroke="#f8b957" stroke-width="16" stroke-linecap="round" fill="none"/>
+   <path d="M11-49Q22-32 19-17" stroke="#cf2b49" stroke-width="16" stroke-dasharray="8 3" stroke-linecap="butt" fill="none"/>
+   <circle cy="-81" r="33" fill="url(#snow)"/>
+   <path d="M-30-59Q0-47 30-59Q38-52 30-45Q-2-34-31-47Q-37-52-30-59" fill="url(#red)"/>
+   <ellipse cx="-23" cy="-73" rx="6" ry="3.6" fill="#ffa6a1" opacity=".72"/><ellipse cx="17" cy="-73" rx="6" ry="3.6" fill="#ffa6a1" opacity=".72"/>
+   <use href="#eye" x="-14" y="-82"/><use href="#eye" x="9" y="-82"/>
+   <path d="M-14-68Q-3-60 8-69" stroke="#68323a" stroke-dasharray=".1 5" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+   <path d="M-23-74L-4-80Q5-74-4-70Z" fill="url(#gold)"/>
+   <g transform="rotate(10 0 -99)">
+    <path d="M-31-94Q-31-123-8-126Q25-132 31-96Z" fill="url(#plum)"/>
+    <path d="M-19-100Q-20-118-6-125M-6-101L-4-125M10-101L-1-125M23-99Q17-117 1-125" stroke="#ede2ff" stroke-width="2.2" opacity=".32" fill="none"/>
+    <rect x="-35" y="-105" width="70" height="15" rx="7.5" fill="url(#plum)"/>
+    <circle cx="-7" cy="-130" r="11.5" fill="url(#snow)"/>
+   </g>
+  </g>
+  <g id="frost">
+   <ellipse cy="-34" rx="38" ry="39" fill="url(#red)"/>
+   <rect x="-38" y="-28" width="76" height="11" rx="5" fill="#4a2d49"/><rect x="-8" y="-30" width="16" height="15" rx="3" fill="url(#gold)"/>
+   <ellipse cy="-73" rx="39" ry="40" fill="url(#snow)"/>
+   <ellipse cy="-81" rx="32" ry="22" fill="url(#skin)"/>
+   <use href="#eye" x="-13" y="-79"/><use href="#eye" x="13" y="-79"/>
+   <path d="M-20-85Q-15-91-8-89M8-89Q15-91 20-85" fill="none" stroke="#fff9df" stroke-width="5" stroke-linecap="round"/>
+   <circle cy="-58" r="6" fill="#84303b"/>
+   <path d="M0-69Q-10-79-29-62Q-12-55 0-65Q12-55 29-62Q10-79 0-69" fill="url(#snow)"/>
+   <ellipse cy="-71" rx="8" ry="6.5" fill="url(#red)"/>
+   <path d="M-36-95Q-25-138 5-133Q27-130 46-107L27-112L36-95Z" fill="url(#red)"/>
+   <rect x="-39" y="-105" width="78" height="12.5" rx="6.25" fill="url(#snow)"/><circle cx="45" cy="-105" r="10" fill="url(#snow)"/>
+   <circle cx="-35" cy="-38" r="13" fill="url(#red)"/><circle cx="35" cy="-38" r="13" fill="url(#red)"/>
+  </g>
+  <g id="bow">
+   <rect x="-4.5" y="-51" width="9" height="51" fill="url(#ribbon)"/>
+   <path d="M0-50C-39-55-22-81-7-60L0-50C39-55 22-81 7-60Z" stroke="url(#ribbon)" stroke-width="4" fill="none"/>
+   <circle cy="-51" r="5" fill="url(#gold)"/>
+  </g>
+  <g id="cane" fill="none">
+   <path d="M0 0V-65A14 14 0 0 1 28-65" stroke="#cb2449" stroke-width="12.5" stroke-linecap="round"/>
+   <path d="M0 0V-65A14 14 0 0 1 28-65" stroke="#fff4e8" stroke-dasharray="8 8" stroke-width="12.1"/>
+   <path d="M-3 0V-65A17 17 0 0 1 31-65" stroke="#fff" opacity=".5" stroke-width="2.2"/>
+  </g>
+ </defs>
+ <ellipse cx="300" cy="199" rx="289" ry="48" fill="url(#slope)"/>
+ <use href="#tree" transform="translate(55 177) scale(.78)"/><use href="#tree" transform="translate(106 173) scale(1.09)"/>
+ <use href="#tree" transform="translate(540 173) scale(.88)"/><use href="#tree" transform="translate(385 167) scale(.96)"/>
+ <path d="M12 197Q34 155 150 170Q334 126 391 169Q542 140 588 198Q546 228 300 236Q46 229 12 197Z" fill="url(#snow)"/>
+ <g fill="#685893" opacity=".17">
+  <ellipse cx="198" cy="177" rx="76" ry="7"/><ellipse cx="470" cy="185" rx="44" ry="5"/>
+  <ellipse cx="135" cy="181" rx="44" ry="5"/><ellipse cx="177" cy="188" rx="25" ry="4"/>
+  <ellipse cx="311" cy="184" rx="26" ry="4"/>
+ </g>
+ <use href="#cane" transform="translate(170 173) rotate(-23) scale(-1 1)"/>
+ <use href="#frost" transform="translate(209 179) scale(.94)"/>
+ <use href="#cane" transform="translate(334 166) rotate(15) scale(1.1)"/>
+ <use href="#snowman" transform="translate(465 179) scale(1.05)"/>
+ <g fill="url(#plum)">
+  <rect x="101" y="127" width="56" height="53" rx="6"/><rect x="98" y="120" width="62" height="14" rx="4"/>
+  <rect x="291" y="141" width="43" height="43" rx="5"/><rect x="289" y="138" width="47" height="10" rx="3"/>
+ </g>
+ <use href="#bow" transform="translate(129 180) scale(1.17)"/><use href="#bow" transform="translate(312 184) scale(.9)"/>
+ <rect x="245" y="114" width="54" height="68" rx="7" fill="url(#red)"/><rect x="242" y="111" width="60" height="14" rx="4" fill="url(#red)"/>
+ <use href="#bow" transform="translate(272 182) scale(1.37)"/>
+ <rect x="156" y="150" width="42" height="38" rx="5" fill="url(#sea)"/><rect x="153" y="146" width="48" height="11" rx="4" fill="url(#sea)"/>
+ <use href="#bow" transform="translate(177 188) scale(.83)"/>
+ <g fill="url(#gold)"><circle cx="80" cy="179" r="9"/><circle cx="222" cy="183" r="7"/><circle cx="519" cy="175" r="10"/></g>
+ <g fill="url(#red)"><circle cx="349" cy="179" r="10"/><circle cx="60" cy="180" r="6"/><circle cx="535" cy="181" r="7"/></g>
+ <use href="#star" transform="translate(304 63) scale(.56)"/><use href="#star" transform="translate(168 43) scale(.4)"/><use href="#star" transform="translate(423 39) scale(.5)"/>
+</svg>

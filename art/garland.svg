@@ -13,6 +13,27 @@
   </radialGradient>
   <radialGradient id="halo"><stop stop-color="#fff2b6"/><stop offset="1" stop-color="#ffc16e" stop-opacity="0"/></radialGradient>
   <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffdf91"/><stop offset=".47" stop-color="#ffc452"/><stop offset="1" stop-color="#d18635"/></linearGradient>
+  <radialGradient id="ice" cx=".28" cy=".2" r=".82">
+   <stop stop-color="#fff"/><stop offset=".58" stop-color="#fbf8ff"/><stop offset="1" stop-color="#a0abd2"/>
+  </radialGradient>
+  <radialGradient id="wool" cx=".34" cy=".27" r=".85">
+   <stop stop-color="#d1abe9"/><stop offset=".65" stop-color="#886acf"/><stop offset="1" stop-color="#493778"/>
+  </radialGradient>
+  <radialGradient id="cap" cx=".35" cy=".17" r=".87">
+   <stop stop-color="#ffac7b"/><stop offset=".4" stop-color="#fb5560"/><stop offset="1" stop-color="#a71746"/>
+  </radialGradient>
+  <g id="snowman" transform="rotate(-8 0 11)">
+   <path d="M0-1V5" stroke="#958397"/>
+   <ellipse cy="15.5" rx="8" ry="7.5" fill="url(#ice)"/>
+   <circle cy="17" r="1.1" fill="#53477e"/><circle cy="20" r=".88" fill="#53477e"/>
+   <circle cy="8" r="6.8" fill="url(#ice)"/>
+   <path d="M-5 12Q0 15 5 12M3 13L5 17" stroke="url(#cap)" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+   <path d="M-7 6Q-6-3 0-2Q6-2 7 6Z" fill="url(#wool)"/>
+   <rect x="-7.4" y="3.5" rx="1.4" width="14.8" height="2.8" fill="url(#wool)"/>
+   <circle cy="-2" r="2" fill="url(#ice)"/>
+   <circle cx="-2.6" cy="8.3" r="1" fill="#372237"/><circle cx="2.4" cy="8.3" r="1" fill="#372237"/>
+   <path d="M1 9L-4 10L0 11Z" fill="#eb8630"/>
+  </g>
   <g id="ball">
    <path d="M0 0V4" stroke="#958397"/><rect x="-2.7" y="2.4" width="5.4" height="4" rx="1" fill="url(#gold)"/>
    <circle cy="11.5" r="7" fill="currentColor"/><circle cy="11.5" r="7" fill="url(#glass)"/>
@@ -31,10 +52,10 @@
    <circle cy="10" r="6.8" fill="#8d68ca"/><path d="M-5 6q6 0 7 10M1 4Q5 6 6 12" fill="none" stroke="#fff" stroke-width="2.2"/><circle cy="10" r="6.8" fill="url(#glass)"/>
   </g>
   <g id="frost">
-   <ellipse rx="9" ry="9.5" cy="12" fill="#fff" stroke="#e2dce6"/>
+   <ellipse rx="9" ry="9.5" cy="12" fill="url(#ice)" stroke="#e2dce6"/>
    <ellipse cy="10" rx="7.5" ry="5.2" fill="#fcb693"/>
-   <path d="M-8 7Q-5 -3 1 -2Q7 -2 9 5L4 3L7 7Z" fill="#df3c5a"/>
-   <rect x="-9" y="5" width="17" height="3.6" rx="1.8" fill="#fff" stroke="#e8e1eb" stroke-width=".6"/><circle cx="9" cy="5" r="2.6" fill="white" stroke="#dfdbe8"/>
+   <path d="M-8 7Q-5 -3 1 -2Q7 -2 9 5L4 3L7 7Z" fill="url(#cap)"/>
+   <rect x="-9" y="5" width="17" height="3.6" rx="1.8" fill="#fff" stroke="#e8e1eb" stroke-width=".6"/><circle cx="9" cy="5" r="2.6" fill="url(#ice)" stroke="#dfdbe8"/>
    <circle cx="-3" cy="10.6" r="1.1" fill="#483343"/><circle cx="3" cy="10.6" r="1.1" fill="#483343"/>
    <path d="M-7 15Q-3 10 0 13Q3 10 7 15Q3 17 0 15Q-3 17 -7 15" fill="white"/>
    <ellipse cy="12.8" rx="2.4" ry="1.7" fill="#ed745b"/>
@@ -49,6 +70,6 @@
  <g class="glow late"><use xlink:href="#bulb" x="90" y="12"/><use xlink:href="#bulb" x="270" y="12"/><use xlink:href="#bulb" x="390" y="7"/><use xlink:href="#bulb" x="510" y="7"/><use xlink:href="#bulb" x="630" y="12"/></g>
  <use xlink:href="#ball" x="60" y="10.5" color="#8f74c6"/><use xlink:href="#sweet" x="120" y="11"/>
  <use xlink:href="#star" x="180" y="1"/><use xlink:href="#frost" x="240" y="11"/><use xlink:href="#ball" x="300" y="11" color="#32b5a3"/>
- <use xlink:href="#candy" x="360" y="1"/><use xlink:href="#star" x="420" y="11"/><use xlink:href="#ball" x="480" y="11" color="#e25472"/>
- <use xlink:href="#sweet" x="540" y="1"/><use xlink:href="#ball" x="600" y="11" color="#679ad9"/><use xlink:href="#candy" x="660" y="11"/>
+ <use xlink:href="#candy" x="360" y="1"/><use xlink:href="#snowman" x="420" y="10"/><use xlink:href="#ball" x="480" y="11" color="#e25472"/>
+ <use xlink:href="#sweet" x="540" y="1"/><use xlink:href="#ball" x="600" y="11" color="#679ad9"/><use xlink:href="#snowman" x="660" y="10"/>
 </svg>
