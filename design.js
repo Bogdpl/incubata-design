@@ -136,9 +136,8 @@ function lens(group){
    const spread=(.075*strength+power*.72)*dpr;
    const depth=Math.min(1.43*dpr,r*.068)*power;
    const inner=1-rimWidth;
-   // Reflections move with the normal, the pointer and the tilt of the glass.
-   const shineX=tiltX*.72-.44,shineY=-Math.sqrt(1-shineX*shineX);
-   const glint=(.62+.38*speed)*o.lift+.36*speed;
+   // The capsule is already shaded by CSS. Keep the optical pass transparent
+   // everywhere except the source ink and its displaced colour channels.
    for(let row=0;row<H;row++){
      const y=row-cy;
      if(Math.abs(y)>=r)continue;
@@ -146,7 +145,7 @@ function lens(group){
      const start=Math.max(0,Math.ceil(cx-half-arc)),end=Math.min(W-1,Math.floor(cx+half+arc));
      const flatEnd=Math.ceil(cx-half),flatStart=Math.floor(cx+half);
      const v=(y/r+1)*.5,glass=255-21*v-100*Math.max(0,v-.7);
-     let amount=0,dx=0,dy=0,sx=0,sy=0,light=0,redTint=0,blueTint=0;
+     let amount=0,dx=0,dy=0,sx=0,sy=0;
      for(let col=start;col<=end;col++){
        // The surface normal is constant along the flat part of each row.
        if(col<=flatEnd||col>=flatStart||col===start){
@@ -167,25 +166,19 @@ function lens(group){
          dx=bend*nx;dy=bend*ny;
          sx=split*(nx+.18*tiltX);
          sy=split*(ny+.15*tiltY);
-         const facing=nx*shineX+ny*shineY;
-         const shine=Math.max(0,Math.abs(facing)*6-5);
-         const ridge=Math.max(0,1-Math.abs(inset-2.8)*.46);
-         const bevel=Math.max(0,1-Math.abs(inset-5)*.24);
-         light=(.18+tilt)*t*power*6+ridge*(10+shine*36)-bevel*(10+8*glint);
-         const flash=glint*ridge*(.24+.76*shine);
-         redTint=flash*(nx*44-20);blueTint=flash*(15-nx*37);
        }
        if(!amount)continue;
-       const ax=x0+col-dx,ay=y0+row-dy,i=(row*frame.width+col)*4;
-       // Preserve common luminance and continuous coverage, including small
-       // differences in antialiased strokes on low-density screens.
-       const mid=sampleAt(ax,ay),bg=glass+light;
+       const px=x0+col,py=y0+row,ax=px-dx,ay=py-dy;
+       const mid=sampleAt(ax,ay);
        const redRay=sampleAt(ax+sx,ay+sy),blueRay=sampleAt(ax-sx,ay-sy);
+       // Also cover the unbent DOM stroke where the rays moved away from it.
+       if(!(mid||redRay||blueRay||sampleAt(px,py)))continue;
+       const i=(row*frame.width+col)*4,bg=glass;
        // Retain thin, unsaturated strokes where all three rays coincide.
        const common=Math.min(mid,redRay,blueRay);
-       data[i]=bg+redTint-.99*redRay+.20*common;
+       data[i]=bg-.99*redRay+.20*common;
        data[i+1]=bg+1-.93*mid+.15*common;
-       data[i+2]=bg+6+blueTint-.94*blueRay+.23*common;
+       data[i+2]=bg+6-.94*blueRay+.23*common;
        data[i+3]=255*amount;
      }
    }
