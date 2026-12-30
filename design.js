@@ -411,7 +411,16 @@ function lens(group){
  const atlas=el('canvas',''),brush=atlas.getContext('2d',{willReadFrequently:true});
  if(!surface||!brush)return;
  const pad=56;
- let rows=[],lastW=0,lastH=0;
+ let rows=[],lastW=0,lastH=0,paintW=0,paintH=0,sourceScale=1,inkOffset=0,warm=0;
+ const cheap=()=>document.documentElement.classList.contains('lowfx')||navigator.hardwareConcurrency<=4;
+ function warmUp(){
+   if(warm||!window.requestIdleCallback||red.matches||!group.matches('.top .seg,#seedCats,#bMode'))return;
+   warm=requestIdleCallback(()=>{
+    warm=0;
+    if(!ready||!dirty||!dest||!group.isConnected||!group.getClientRects().length)return;
+    contents();dirty=false;
+   });
+ }
  let ratio=1,dpr=1,stride=0,ink=null,inkHeight=0,frame=null,vx=0,vy=0,drawable=false;
  // The glass sits below the labels. Only the curved rim overlays the text.
  film.hidden=true;
@@ -440,12 +449,17 @@ function lens(group){
    brush.restore()
  }
  function contents(){
+   // An idle rebuild may happen after a scroll, well after measurement.
+   const rect=group.getBoundingClientRect();
+   bounds.left=rect.left+group.clientLeft;bounds.top=rect.top+group.clientTop;
    // One backing store per track. During a gesture only the dirty rectangle changes.
    const widest=Math.ceil(Math.max(...items.map(b=>b.w))+52);
    const tallest=Math.ceil(Math.max(...items.map(b=>b.h))+38);
    // Use whole samples per screen pixel at 100%, 125% and 150% scaling.
    ratio=window.devicePixelRatio||1;
-   const samples=Math.ceil(2/ratio);
+   // Keep glyph edges supersampled. On software renderers only the moving
+   // optical overlay uses one output sample per physical pixel.
+   const samples=cheap()?1:Math.ceil(2/ratio);
    dpr=Math.min(3,ratio*samples);
    const width=Math.ceil(widest*dpr/samples)*samples,height=Math.ceil(tallest*dpr/samples)*samples;
    if(!frame||film.width!==width||film.height!==height){
@@ -453,11 +467,13 @@ function lens(group){
      frame=surface.createImageData(width,height);
    }
    film.style.width=width/dpr+'px';film.style.height=height/dpr+'px';
-   lastW=lastH=0;
+   paintW=paintH=0;
    film.style.transformOrigin='0 0';
-   stride=atlas.width=Math.ceil((bounds.width+2*pad)*dpr);
-   atlas.height=Math.ceil((bounds.height+2*pad)*dpr);
-   brush.setTransform(dpr,0,0,dpr,pad*dpr,pad*dpr);
+   const inkDpr=Math.min(3,ratio*Math.ceil(2/ratio));
+   sourceScale=inkDpr/dpr;inkOffset=(sourceScale-1)*.5;
+   stride=atlas.width=Math.ceil((bounds.width+2*pad)*inkDpr);
+   atlas.height=Math.ceil((bounds.height+2*pad)*inkDpr);
+   brush.setTransform(inkDpr,0,0,inkDpr,pad*inkDpr,pad*inkDpr);
    brush.textBaseline='middle';brush.textAlign='center';brush.fillStyle=brush.strokeStyle='#000';
    for(const item of items){
      const b=item.node,svg=b.querySelector('svg');
@@ -487,8 +503,10 @@ function lens(group){
    const pixels=brush.getImageData(0,0,stride,atlas.height).data;
    inkHeight=atlas.height;ink=new Uint8Array(stride*inkHeight);
    for(let j=0;j<ink.length;j++)ink[j]=pixels[4*j+3];
+   atlas.width=atlas.height=1;
  }
  function sampleAt(x,y){
+   x=x*sourceScale+inkOffset;y=y*sourceScale+inkOffset;
    if(x<0||y<0||x>=stride-1||y>=inkHeight-1)return 0;
    const l=x|0,t=y|0,f=x-l,g=y-t,p=l+t*stride;
    return (ink[p]*(1-f)+ink[p+1]*f)*(1-g)+(ink[p+stride]*(1-f)+ink[p+stride+1]*f)*g
@@ -508,7 +526,9 @@ function lens(group){
    const W=Math.min(frame.width,Math.ceil(cx+.5+w*dpr/2));
    const H=Math.min(frame.height,Math.ceil(cy+.5+h*dpr/2));
    const data=frame.data,r=Math.min(w,h)*.5*dpr,half=w*.5*dpr-r;
-   data.fill(0);
+   const repaintW=Math.max(paintW,W),repaintH=Math.max(paintH,H);
+   data.fill(0,0,4*frame.width*repaintH);
+   paintW=W;paintH=H;
    const speed=Math.min(1,Math.hypot(vx,vy));
    const power=strength*(.23+.57*o.lift+.2*speed);
    const tiltX=(o.x/bounds.width-.5)*.58+vx*.44;
@@ -565,7 +585,7 @@ function lens(group){
        data[i+3]=255*amount;
      }
    }
-   surface.putImageData(frame,0,0)
+   surface.putImageData(frame,0,0,0,0,repaintW,repaintH)
  }
  group.append(cap,film);
  group.classList.add('ic-track');
@@ -588,7 +608,16 @@ function lens(group){
   if(!dest)return;
   if(!task)task=requestAnimationFrame(tick);
  }
- function sync(rebuild=false,origin=null){
+ function sync(rebuild=false,origin=null,remeasure=false){
+  // Selection never changes the geometry. A fresh pointer press still
+  // measures the track's viewport origin after scrolling.
+  if(!remeasure&&!rebuild&&ready&&pose){
+    const target=active(),a=items.find(b=>b.node===target);
+    if(a){
+      if(!hand){travel?.select(items.indexOf(a));dest={...a,lift:0};align()}
+      return;
+    }
+  }
   if(!group.isConnected||!group.getClientRects().length){
    ready=false;clear();return;
   }
@@ -614,7 +643,7 @@ function lens(group){
     pose={x:a.x,y:a.y,w:a.w,h:a.h,lift:0};setUp(a);
   } else if(!hand)travel?.select(items.indexOf(a));
   if(!hand)dest={...a,lift:0};
-  cap.hidden=false;group.classList.add('ic-ready');align();
+  cap.hidden=false;group.classList.add('ic-ready');align();if(dirty)warmUp();
  }
 // The tab bar controller emits geometry only. Keep native controls and all
 // their actions in the application. No DOM labels are scaled or captured.
@@ -745,7 +774,7 @@ function tick(t){
   if(red.matches||hand||e.button!==0||!e.isPrimary)return;
   const origin=e.target.closest('button,label');
   if((origin&&disabled(origin))||e.target.closest('.st-tabs-note'))return;
-  skipClick=0;sync(false,origin);
+  skipClick=0;sync(false,origin,true);
   if(!ready||!dest)return;
   hand={id:e.pointerId,x:e.clientX-bounds.left,y:e.clientY-bounds.top,moved:false};
   if(travel){
@@ -773,12 +802,15 @@ function tick(t){
   if(cap.parentNode!==group||film.previousElementSibling!==cap)group.append(cap,film);
   const rebuild=records.some(r=>r.target!==film&&!cap.contains(r.target)&&(r.type==='characterData'||r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n!==cap&&n!==film)||['href','hidden'].includes(r.attributeName)));
   if(rebuild)queue(true);
-  else if(records.some(r=>r.type==='attributes'&&r.target!==group&&r.target!==film&&!cap.contains(r.target)))queue(false);
+  else if(records.some(r=>r.type==='attributes'&&r.target!==group&&r.target!==film&&!cap.contains(r.target))){
+    if(ready&&pose&&!pending)sync();else queue(false);
+  }
  });
  watch.observe(group,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','class','href','aria-selected','aria-pressed','checked']});
  mounted.set(group,{
   refresh:()=>queue(true),
   dispose(){
+   if(warm)window.cancelIdleCallback?.(warm);
    life.abort();watch.disconnect();resize.unobserve(group);clear();
    cancelAnimationFrame(task);cancelAnimationFrame(pending);
    mounted.delete(group);
@@ -792,7 +824,7 @@ function tick(t){
 // Rows and dialogs are created on demand. A moved or reused element keeps
 // its controller. Disconnected controls release observers and graphics buffers.
 function visit(node,fn){
- if(node.nodeType!==1||node.matches('.ic-lens,.ic-optics'))return;
+ if(node.nodeType!==1||node.namespaceURI!=="http://www.w3.org/1999/xhtml"||node.matches('.ic-lens,.ic-optics'))return;
  if(node.matches(tracks))fn(node);
  if(node.childElementCount)node.querySelectorAll(tracks).forEach(fn);
 }

@@ -50,6 +50,8 @@
     const sprites=[0,1,2,3].map(snowSprite);
     const flakes=[];
     let w=0,h=0,ratio=1,time=0;
+    const pixels=()=>root.classList.contains('lowfx')||navigator.hardwareConcurrency<=4?1250000:3000000;
+    let budget=pixels(),slow=0,light=false;
     const random=(a,b)=>a+(b-a)*Math.random();
     function create(i) {
       // Stagger the layers so a small screen also gets all four shapes.
@@ -72,18 +74,27 @@
       // Preserve trajectories on rotation and when the mobile toolbar moves.
       for(const f of flakes){f.x*=width/w;f.y*=height/h}
       w=width;h=height;
-      ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(3000000/(w*h)));
+      ratio=Math.min(devicePixelRatio||1,2,Math.sqrt((light?630000:budget)/(w*h)));
       canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
       ctx.setTransform(ratio,0,0,ratio,0,0);
-      ctx.imageSmoothingQuality='medium';
-      const n=Math.min(210,Math.max(38,Math.round(20+w*h/11200)));
+      ctx.imageSmoothingQuality=budget<3000000||light?'low':'medium';
+      const n=Math.min(light?112:210,Math.max(38,Math.round(20+w*h/11200)));
       while(flakes.length<n)flakes.push(create(flakes.length));
       flakes.length=n;
     }
     resize();
     new ResizeObserver(resize).observe(canvas);
+    new MutationObserver(()=>{
+      if(budget!==pixels()){budget=pixels();resize()}
+    }).observe(root,{attributes:true,attributeFilter:['class']});
     return dt=>{
       if(!w||!h||nyHold())return;
+      // Only drop detail if frames are consistently late. Leave short
+      // stalls (resizing, opening a panel) and the DOM text untouched.
+      if(!light&&dt>0&&dt<.2){
+        slow=Math.max(0,slow+(dt>.024?1:-1));
+        if(slow>=10){light=true;resize()}
+      }
       dt=Math.min(.06,dt);
       time+=dt;
       const wind=12*Math.sin(time*.51)+19*Math.sin(time*.23+1.4);
@@ -315,7 +326,9 @@
   }
   function sync(){
     const off=root.classList.contains('ny-nosnow')||reduced.matches;
-    const active=!document.hidden&&!off;
+    // Pause decorative work behind dialogs without resetting either timeline.
+    const active=!document.hidden&&!off&&!root.classList.contains('ic-gated')&&
+      !document.body.classList.contains('ic-dialog')&&!root.classList.contains('gv-lock');
     win.classList.toggle('wy-paused',!visible||!active);
     if(off){elapsed=0;filling=6;render()}
     if(active&&!frame){previous=0;frame=requestAnimationFrame(tick)}
@@ -326,6 +339,7 @@
   window.addEventListener('resize',fit,{passive:true});
   new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.6;sync()},{threshold:.6}).observe(host);
   new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
   reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
 })();
