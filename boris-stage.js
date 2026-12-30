@@ -1,5 +1,63 @@
 "use strict";
 
+// SVG uses a separate document cache for external <use> fragments. Warm
+// the same kind of reference as the stage, and decode the two large plates
+// while the user is still on the home screen.
+function prepareStudio(winter) {
+  const marker=document.createElementNS(SVGNS,"svg");
+  marker.setAttribute("aria-hidden","true");
+  marker.style.cssText="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+  const stage=document.getElementById("catStage");
+  // If a server does not return an image, do not let the browser paint a
+  // broken-file glyph over the character. A later successful load wins.
+  stage.addEventListener("error",e=>{
+    if(e.target.localName==="image")e.target.style.visibility="hidden";
+  },true);
+  stage.addEventListener("load",e=>{
+    if(e.target.localName!=="image")return;
+    const asset=e.target.getAttribute("href")?.match(/\/(lab-room|lab-desk)\.webp$/);
+    if(asset)stage.classList.remove("missing-"+asset[1]);
+  },true);
+  const readyAsset=(name)=>{
+    const image=new Image();
+    const status="missing-"+name;
+    if(name==="lab-room"||name==="lab-desk")stage.classList.add(status);
+    const loaded=new Promise(done=>{
+      const finish=()=>{
+        if(image.naturalWidth)stage.classList.remove(status);
+        done();
+      };
+      image.onload=()=>image.decode?image.decode().then(finish,finish):finish();
+      image.onerror=finish;
+    });
+    image.src="./art/"+name+".webp";
+    return loaded;
+  };
+  const assets=["lab-room","lab-desk"];
+  if(winter)assets.push("lab-tree","hat");
+  const tasks=assets.map(readyAsset);
+  const fragments=["boris.svg#smile","boris-props.svg#shell"].map(name=>
+    new Promise(done=>{
+      const part=document.createElementNS(SVGNS,"use");
+      part.onload=part.onerror=done;
+      part.setAttribute("href","./art/"+name);
+      marker.append(part);
+    })
+  );
+  document.body.append(marker);
+  // Some engines omit load on <use>. Never hold up an already decoded
+  // room indefinitely, or repeat the wait between questions.
+  const studio={ready:false};
+  const delay=ms=>new Promise(done=>setTimeout(done,ms));
+  const images=Promise.all(tasks);
+  const props=Promise.race([Promise.all(fragments),images.then(()=>delay(450))]);
+  studio.loaded=Promise.race([Promise.all([images,props]),delay(5000)]).then(()=>{
+    studio.ready=true;
+    marker.remove();
+  });
+  return studio;
+}
+
 // Dialogue stage, in the same 360 × 250 coordinate space as the character.
 // Shared with the quiz's entrances so the room stays put while Boris changes.
 function installBorisStage(scenes) {
@@ -312,5 +370,5 @@ function installBorisStage(scenes) {
     ],{...carry(keys,take,end),duration:8000},lastWish());
   }
   scenes.catBye=goodbye();
-  return {labBack,labFront};
+  return {labBack,labFront,studio:prepareStudio(NY)};
 }

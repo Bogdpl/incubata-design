@@ -428,3 +428,129 @@ html:root body{background:var(--bg);color:var(--text);font-family:var(--ic-face)
  #catDlg .cat-chat:has(.cat-qs.gone){grid-template-rows:0 0 max-content;row-gap:0;align-content:end;overflow:hidden}
  #catDlg .cat-chat:has(.cat-qs.gone) :is(.cat-you-row,.cat-qs){min-height:0!important;visibility:hidden;overflow:hidden}
 }
+
+@media screen {
+ #catStage{position:relative}
+ #catStage[aria-busy] svg,#catStage[aria-busy]+.cat-wait{visibility:hidden}
+ :root #catDlg #catStage:is([aria-busy],.missing-lab-room){
+  background:linear-gradient(180deg,#f6f7fb00 58%,#999ec139),
+   radial-gradient(ellipse at 78% 12%,#fff,#edf0f8 32%,#d1daef 90%)
+ }
+ #catStage[aria-busy]::after{
+  content:"";position:absolute;inset:0;margin:auto;width:32px;height:32px;
+  border:3px solid #fff;border-top-color:#8072a3;border-radius:50%;
+  box-shadow:0 3px 14px #4c528219;animation:ic-studio-spin .86s linear infinite
+ }
+ @keyframes ic-studio-spin{to{transform:rotate(360deg)}}
+ #catStage.missing-lab-desk:not([aria-busy])::after{
+  content:"";position:absolute;inset:82% 0 0;
+  background:linear-gradient(#f3f5fc,#dee3ed 52%,#fff 54%,#b5bfd6 58%,#98a2b9)
+ }
+}
+@media(prefers-reduced-motion:reduce){#catStage[aria-busy]::after{animation:none}}
+
+/* Diagram panels and illustrated cards use the same material and type as the app. */
+@media screen {
+ :root body .app .anim[data-scene], :root dialog .anim[data-scene], :root .anim[data-scene]{
+   border-radius:18px;
+   background:
+     radial-gradient(ellipse at 18% 0%,#fff9,transparent 58%),
+     linear-gradient(153deg,#f0f0f6,#f6f7fb 52%,#ebeaf3);
+   box-shadow:inset 0 0 0 1px #59577117,inset 0 2px 2px #fff9,0 1px 1px #fff;
+ }
+ :root .anim svg.ic-illustration{
+   --text:#272833;--text-2:#515365;--text-3:#666a80;--line-2:#cdd0df;
+   --blue:#655687;--blue-soft:#ece9f7;--on-blue:#fff;
+   font-family:var(--ic-face);letter-spacing:-.021em;font-variant-numeric:tabular-nums;
+ }
+ .ic-illustration text{font-kerning:normal}
+ :root :is(.qz-bust,.qz-coach-av,.bsay-b.gd-boris){
+   background:radial-gradient(ellipse at 38% 29%,#fff 4%,#f1f0f8 56%,#dbdbe9 95%);
+   box-shadow:inset 0 0 0 1px #fff,0 0 0 1px #dfdfeb,0 3px 8px #4844640f
+ }
+ :root .bsay-b.gd-boris{border-radius:24px}
+ .ic-illustration path{stroke-linejoin:round;stroke-linecap:round}
+ :root :is(#updDlg,#verDlg) {
+   color:var(--text);font-family:var(--ic-face);
+   border-radius:28px;background:#fcfcfe;
+   box-shadow:inset 0 0 0 1px #fff,0 14px 74px #24203929,0 2px 5px #29294414;
+   padding:24px;
+   max-height:calc(100dvh - 32px);overscroll-behavior:contain
+ }
+ :root :is(#updDlg,#verDlg)::backdrop{background:#24233559}
+ :root #updDlg{width:min(434px,calc(100vw - 28px))}
+ :root #verDlg{width:min(490px,calc(100vw - 28px))}
+ :root #updDlg .upd-top{gap:20px;padding:4px 12px 23px 0}
+ :root #updBoris{width:88px;height:88px}
+ :root #updBoris::before{
+   content:"";position:absolute;inset:-4px;border:1px solid #e8e5f1;
+   border-radius:50%;box-shadow:0 4px 14px #51407c13
+ }
+ :root #updDlg .upd-txt{padding-top:8px}
+ :root #updDlg .upd-txt b,:root #verT{font-size:21px;line-height:1.2;font-weight:790;letter-spacing:-.04em}
+ :root #updDlg .upd-txt b{margin-bottom:7px;max-width:95%}
+ :root #updS{font-size:14px;line-height:1.5;font-weight:500;color:var(--text-2)}
+ :root :is(#updDlg,#verDlg) .upd-x{
+   top:12px;right:12px;z-index:3;background:#f0f0f5;color:#57586a;
+   box-shadow:inset 0 0 0 1px #4646540a
+ }
+ :root :is(#updDlg,#verDlg) .upd-x:hover{background:#e8e6f0;color:#3e355d}
+ :root #updChanges{background:#f2f2f7;border-radius:18px;margin:12px 0 0;box-shadow:inset 0 0 0 1px #16152608}
+ :root #updChanges summary{
+   display:flex;align-items:center;justify-content:space-between;gap:12px;
+   min-height:46px;padding:10px 16px;cursor:pointer;font-size:14px;font-weight:730;letter-spacing:-.02em;
+   list-style:none;border-radius:18px
+ }
+ #updChanges summary::-webkit-details-marker{display:none}
+ #updChanges summary::after{
+   content:"";width:7px;height:7px;border:solid #757281;border-width:0 1.7px 1.7px 0;
+   transform:translateY(-2px) rotate(45deg);margin-right:3px
+ }
+ #updChanges[open] summary::after{transform:translateY(2px) rotate(225deg)}
+ :root #updChangesList{margin:0;padding:0 16px 16px;list-style:none}
+ :root #verList ul{padding:0;list-style:none}
+ :root :is(#updChangesList,#verList) li{
+   position:relative;padding-left:15px;color:#525464;
+   line-height:1.48;font-size:13.5px;letter-spacing:-.012em;font-weight:510;
+   overflow-wrap:anywhere
+ }
+ :root :is(#updChangesList,#verList) li::before{
+   content:"";position:absolute;top:.57em;left:1px;border-radius:50%;width:5px;height:5px;background:#8b7fac
+ }
+ :root :is(#updChangesList,#verList) li+li{margin-top:9px}
+ :root #updGo{
+   margin-top:17px;border-radius:16px;background:linear-gradient(180deg,#7a6da1,#66598c);
+   color:white;box-shadow:inset 0 1px 0 #ffffff5e,0 2px 6px #52427824;
+   font:700 15px var(--ic-face)
+ }
+ :root #updGo:hover{background:linear-gradient(180deg,#6e6094,#584d7d)}
+ :root #updGo::after{content:none}
+ :root #verT{margin-bottom:20px}
+ :root #verList section{padding-block:17px}
+ :root #verList section:first-child{padding-top:0}
+ :root #verList h3{margin:0 0 10px;flex-wrap:wrap;gap:6px 10px}
+ :root #verList h3 i{font-weight:730}
+}
+@media screen and (max-width:449px) {
+ :root :is(#updDlg,#verDlg){padding:18px 16px;border-radius:24px}
+ :root #updBoris{width:68px;height:68px}
+ :root #updDlg .upd-top{gap:15px;padding:8px 0 16px;align-items:start}
+ :root #updDlg .upd-txt b{font-size:18px;padding-right:24px}
+ :root #updS{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #updChanges summary::after{transition:transform .18s ease}
+ #updChanges[open] ul{animation:ic-in .19s ease-out}
+}
+@media(forced-colors:active){:root #updGo,:root #updChanges{border:1px solid ButtonText}}
+@media screen {
+ #catStage.missing-lab-room:not([aria-busy])::before{
+   content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+   background:
+     linear-gradient(#384867,#586b87) 9% 15%/29% 7% no-repeat,
+     linear-gradient(#fff,#e5f2ff 16%,#c9deed 79%,#aebad3 80%) 9% 78%/29% 68% no-repeat,
+     linear-gradient(#c0c6d6 4%,#fdfdff 7%,#dce4ef 66%,#b1bdd4) 6% 40%/35% 83% no-repeat,
+     linear-gradient(90deg,transparent 58%,#adb8d1 58.5%,#edf0fa 59%),
+     linear-gradient(177deg,#dde3f2,#c7d1e4 80%,#a3b2cc 81%);
+ }
+}
