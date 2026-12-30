@@ -1,0 +1,125 @@
+/* Incubata • Liquid Glass. Optical layers never receive a pointer event. */
+@media screen and (forced-colors:none) {
+  :root .app {
+    --lg-trough:linear-gradient(165deg, #dfe0ece6, #e6e7efb3 52%, #dfe2eccc);
+    --lg-track-edge:inset 0 1.5px 2px #3a415515,inset 0 -1px 1.5px #ffffff91,
+                    inset 0 0 0 1px #6367800c,0 1px 0 white;
+    --lg-face:linear-gradient(163deg,#ffffffef,#f5f6fbab 46%,#dfe3efc4 85%,#d4d8e6db);
+    --lg-rim:inset .5px 1.3px 1px #fffffffa,inset 0 -1px 2px #ffffffed,
+             inset 0 0 0 .75px #ffffffc4,0 1px 2px #28243a25,0 3px 9px -2px #433b6430;
+    --lg-tint:linear-gradient(140deg,#9687c0,#7665a4 45%,#594883 88%,#77649d);
+    --lg-lilac:#594482;
+  }
+  :root .app .top .seg.ic-track {
+    background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+    overflow:visible;isolation:isolate;border-radius:100px;
+  }
+  :root .app .top .seg.ic-track:before {
+    content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:var(--lg-trough);box-shadow:var(--lg-track-edge);
+    transform:translateX(var(--lg-pull,0px)) scale(var(--lg-sx,1),var(--lg-sy,1));
+  }
+  :root .app :is(#seedCats,#bMode,.sh-yn,.wseg,.st-mode,.qz-seg,.stp,.t-repeats-actions,#kLam,#hLam,#kTarget).ic-track {
+    background:var(--lg-trough);box-shadow:var(--lg-track-edge);
+  }
+  :root .app .ic-track.ic-ready.ic-held > :is(button,label):hover {background:none}
+  :root .app .top .ic-track button[aria-selected=true],
+  :root .app .ic-track.ic-ready :is(button.on,button[aria-pressed=true],input:checked+label) {
+    color:var(--lg-lilac);
+  }
+  :root .app .ic-track.ic-ready>.ic-lens {
+    --lg-light:32%;--lg-hue:155deg;--lg-lift:0;
+    border-radius:999px;
+    background:
+      radial-gradient(ellipse 66% 80% at var(--lg-light) -21%,white,#ffffff70 48%,transparent 90%),
+      linear-gradient(168deg,#fff9,#fff4 28%,#edeefd1a 52%,#d4cffa50 87%,#fff5),
+      var(--lg-face);
+    box-shadow:inset 0 1.5px 2px #fffffff7,inset 0 -2px 3px #ffffffeb,
+      inset 0 0 0 1px #ffffffe8,0 1px 2px #51486828,
+      0 calc(3px + 6px * var(--lg-lift)) calc(7px + 9px * var(--lg-lift))
+      calc(-2px - var(--lg-lift)*2px) rgb(54 47 89 / calc(.29 + .09 * var(--lg-lift)));
+  }
+  /* Light pools inside the same contour as the optically displaced ink. */
+  :root .app .ic-track>.ic-lens::before {
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:
+      radial-gradient(ellipse 25% 60% at var(--lg-light) 0%, #fff,transparent 95%),
+      radial-gradient(ellipse 26% 38% at calc(100% - var(--lg-light)) 100%, #ffffffd6,transparent),
+      linear-gradient(var(--lg-hue),#abcdf790,transparent 23% 75%,#c9b9ff6e);
+    box-shadow:inset 2px 0 4px #86e5ff78,inset -2px 0 4px #ffbaa070,inset 0 -5px 8px #9089cb52;
+    opacity:calc(.21 + var(--lg-lift) * .79);
+  }
+  @supports (mask-composite:exclude) {
+    :root .app .ic-track>.ic-lens::after {
+      content:"";position:absolute;inset:0;border-radius:inherit;padding:1.55px;box-shadow:none;
+      background:conic-gradient(from var(--lg-hue),white 4%,#e0e7ff 12%,#b4e6f4 21%,white 30% 43%,
+                   #fafaffad 51%,#e4dcff 60%,#ffe4d7 70%,#fff 80%,#c2c8e3 89%,white 98%);
+      mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);
+      mask-composite:exclude;
+    }
+  }
+  @media(max-width:700px) {
+    :root .app .top .seg.ic-track:before {
+      background:linear-gradient(160deg,#fcfcffc9,#e4e6f0bf 48%,#edeff6d5);
+      box-shadow:inset 0 0 0 1.3px #ffffffef,inset 0 2px 6px #ffffffea,inset 0 -3px 5px #9395b336,
+                 0 1px 3px #30394f15,0 8px 26px #28254227;
+    }
+    :root .app .top .seg.ic-track {
+      padding:5px;backdrop-filter:blur(17px) saturate(150%);-webkit-backdrop-filter:blur(17px) saturate(150%);
+    }
+    :root .app .top .seg.ic-track button {letter-spacing:-.02em;color:#3b3b4a;font-weight:690}
+    :root .app .top .seg.ic-track button[aria-selected=true] {color:var(--lg-lilac)}
+    html.lowfx .app .top .seg.ic-track:before {
+      background:linear-gradient(160deg,#fafafe,#e9eaf2 48%,#edeff6);
+    }
+    @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+      :root .app .top .seg.ic-track:before {background:#ebecf4}
+    }
+  }
+
+  /* Keep the native button, focus rectangle and accessible name. The light
+     and the silhouette are behind the label, even while the glass lifts. */
+  :root .app :is(.top #helpBtn,.top #soundToggle,.top #tab-stamp,.entry .counter .icon-btn,.btn:not(.quiet):not(.sh-ghost),.entry .chips .chip):not(:disabled) {
+    isolation:isolate;position:relative;
+    background:transparent;box-shadow:none;border-color:transparent;
+    transform:none;transition:color .16s ease;
+  }
+  :root .app :is(.top #helpBtn,.top #soundToggle,.top #tab-stamp,.entry .counter .icon-btn,.btn:not(.quiet):not(.sh-ghost),.entry .chips .chip):not(:disabled)::before {
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+    border-radius:inherit;
+    background:
+      radial-gradient(ellipse farthest-side at var(--lg-x,50%) var(--lg-y,0%),
+           rgb(255 255 255 / calc(var(--lg-alpha,.55) * var(--lg-shine,0))),transparent 88%),
+      var(--lg-fill,var(--lg-face));
+    box-shadow:var(--lg-shadow,var(--lg-rim));
+    transform:scale(calc(1 + .064 * var(--lg-press,0)),calc(1 + .09 * var(--lg-press,0)));
+  }
+  :root .app .top #tab-stamp:not(:disabled) {
+    padding-inline:15px;
+    --lg-fill:linear-gradient(155deg,#fff,#eeedf69e);
+    --lg-shadow:inset 0 0 0 1px #e0e0ec,0 2px 4px #35395509;
+  }
+  :root .app .entry .chips .chip:not(:disabled) {
+    --lg-fill:linear-gradient(163deg,#f9f9fc,#eff0f6);
+    --lg-shadow:inset 0 0 0 1px #dfe0e9,inset 0 2px 3px white,0 1px 1px #40375606;
+  }
+  :root .app .entry .chips .chip:is(.on,[aria-pressed=true]):not(:disabled),
+  :root .app .top #tab-stamp[aria-pressed=true]:not(:disabled) {
+    --lg-fill:linear-gradient(150deg,#f5f2ff,#dcd5f5);
+    --lg-shadow:inset 0 0 0 1px #c2b9e2,inset 0 1px 1.5px white;
+    color:#493670;
+  }
+  :root .app .entry .counter #plusBtn:not(:disabled),
+  :root .app .btn:not(.quiet):not(.sh-ghost):not(:disabled) {
+    --lg-fill:radial-gradient(ellipse 58% 26% at 44% 0%,#ffffff66,transparent),var(--lg-tint);
+    --lg-shadow:inset .4px 1.6px 1.5px #ffffff8a,inset 0 -1.5px 1px #ded2ff8a,
+          inset 0 0 0 .65px #63588ba3,0 2px 3px #30205226,0 5px 12px -4px #5e4d8d69;
+    --lg-alpha:.16;color:white;
+  }
+  :root .app .entry .counter #plusBtn:active {transform:none}
+  @media(prefers-reduced-transparency:reduce){
+    :root .app .top .seg.ic-track:before {background:#e8e8f0}
+    :root .app .top .seg.ic-track {backdrop-filter:none;-webkit-backdrop-filter:none}
+    :root .app .ic-track.ic-ready>.ic-lens{background:white}
+  }
+}
